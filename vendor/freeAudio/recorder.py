@@ -57,7 +57,7 @@ def _set_scheduled_recording_power_request(active):
 		return False
 
 # Primary User-Agent (works with ICY and most stations)
-_USER_AGENT_PRIMARY = "freeAudio-NVDA/1.0"
+_USER_AGENT_PRIMARY = "freeAudio-Desktop/1.0"
 # Fallback User-Agent (used for servers like SomaFM that expect a browser-like UA)
 _USER_AGENT_FALLBACK = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
 # Default to primary

@@ -1,23 +1,36 @@
-"""Permanent acknowledgement of the original work, in both application languages."""
+"""Publisher, licence and the permanent acknowledgement of the original work."""
 ORIGINAL_URL = 'https://github.com/Surveyor123/freeAudio'
+PROJECT_URL = 'https://github.com/selcukucar/freeAudio-desktop'
 
 
-def credits_text(language):
+def credits_text(language, version=''):
+    name = ('freeAudio Desktop ' + version).strip()
     if language == 'tr':
-        return ('Emek ve teşekkür\n\n'
+        return (name + '\n'
+                'Radyo, podcast, sesli kitap ve yerel müzik için erişilebilir Windows uygulaması.\n\n'
+                'Geliştiren ve yayımlayan: Selçuk Uçar\n'
+                'Proje sayfası: ' + PROJECT_URL + '\n\n'
+                'Emek ve teşekkür\n'
                 'freeAudio Desktop, Çağrı Doğan tarafından geliştirilen freeAudio NVDA eklentisi '
                 'temel alınarak Selçuk Uçar tarafından bağımsız bir Windows masaüstü uygulamasına '
                 'dönüştürülmüş ve geliştirilmiştir. Özgün eklenti ve temelini oluşturan çalışmalar '
                 'için Çağrı Doğan’a teşekkür ederiz. Diğer katkıda bulunanların ve kullanılan '
-                'bileşenlerin emekleri ile mevcut telif bildirimleri korunmaktadır.\n\n'
+                'bileşenlerin emekleri ile mevcut telif bildirimleri korunmaktadır.\n'
+                'Özgün eklenti: ' + ORIGINAL_URL + '\n\n'
+                'Lisans\n'
                 'Uygulama kaynak kodu GNU GPL v2 lisansı altında paylaşılmaktadır. '
-                'Üçüncü taraf ses bileşenleri kendi lisanslarına tabidir; LICENSE ve THIRD-PARTY.md '
-                'dosyalarına bakınız.\n\nÖzgün eklenti: ' + ORIGINAL_URL)
-    return ('Credits and thanks\n\n'
-            'freeAudio Desktop was adapted and further developed by Selçuk Uçar as an independent '
-            'Windows desktop application, based on the freeAudio NVDA add-on developed by Çağrı Doğan. '
-            'We thank Çağrı Doğan for the original add-on and the work on which this application is '
-            'built. Existing copyright notices and the contributions of other contributors and '
-            'component authors are preserved.\n\n'
-            'Application source code is shared under GNU GPL v2. Third-party audio components '
-            'have their own licenses; see LICENSE and THIRD-PARTY.md.\n\nOriginal add-on: ' + ORIGINAL_URL)
+                'Üçüncü taraf ses bileşenleri kendi lisanslarına tabidir; program klasöründeki '
+                'LICENSE ve THIRD-PARTY.md dosyalarına bakınız.')
+    return (name + '\n'
+            'An accessible Windows application for radio, podcasts, audio books and local music.\n\n'
+            'Developed and published by: Selçuk Uçar\n'
+            'Project page: ' + PROJECT_URL + '\n\n'
+            'Credits and thanks\n'
+            'freeAudio Desktop was developed by Selçuk Uçar as an independent Windows application, '
+            'based on the freeAudio NVDA add-on by Çağrı Doğan. We thank Çağrı Doğan for the '
+            'original add-on and the foundation it provides. The work and copyright notices of other '
+            'contributors and bundled components are preserved.\n'
+            'Original add-on: ' + ORIGINAL_URL + '\n\n'
+            'License\n'
+            'The application source is released under the GNU GPL v2. Third-party audio components '
+            'have their own licenses; see LICENSE and THIRD-PARTY.md in the program folder.')

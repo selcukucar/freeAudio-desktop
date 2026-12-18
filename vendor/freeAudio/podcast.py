@@ -25,7 +25,7 @@ _ = _tr
 del _tr
 log = logging.getLogger(__name__)
 
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 # Cap on how much of a feed response is read into memory. A real podcast
 # feed is well under this; the cap exists to prevent a hostile feed (or
 # an attacker on the path to an http:// feed) from exhausting memory by
@@ -622,7 +622,7 @@ def search_podcasts(query, limit=50):
 	import json
 
 	url = f"https://itunes.apple.com/search?term={urllib.parse.quote(query)}&media=podcast&entity=podcast&limit={limit}"
-	req = urllib.request.Request(url, headers={"User-Agent": "freeAudio-NVDA/1.0"})
+	req = urllib.request.Request(url, headers={"User-Agent": "freeAudio-Desktop/1.0"})
 	try:
 		with urllib.request.urlopen(req, timeout=10) as resp:
 			data = json.loads(resp.read().decode('utf-8'))

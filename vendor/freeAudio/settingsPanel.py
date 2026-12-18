@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# freeAudio - Settings panel (NVDA Settings > freeAudio category)
+# freeAudio Desktop - Settings pages
 #
 # Extracted from __init__.py. GlobalPlugin is looked up lazily via
 # _get_freeAudio_plugin() (deferred import) rather than imported at module
@@ -15,6 +15,7 @@ import gui
 from gui import guiHelper, nvdaControls
 import ui
 import wx
+import wx.lib.scrolledpanel
 
 import addonHandler
 addonHandler.initTranslation()
@@ -47,7 +48,6 @@ def _get_freeAudio_plugin():
 
 
 class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
-	# Translators: Title of this settings category as it appears in NVDA's own Settings dialog category tree.
 	title = _("freeAudio")
 
 	# The currently open instance of this panel, or None when the freeAudio
@@ -77,14 +77,31 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		event.Skip()
 
 	def makeSettings(self, settingsSizer):
-		sHelper = guiHelper.BoxSizerHelper(self, sizer=settingsSizer)
+		# One page per subject; Ctrl+Tab moves between them. The former single
+		# column made keyboard users tab through every control in the window.
+		self._notebook = wx.Notebook(self)
+		self._page_helpers = {}
+		for key, title in (
+			("general", _("General")),
+			("audio", _("Playback and sound")),
+			("notifications", _("Notifications")),
+			("recording", _("Recording")),
+			("library", _("Library")),
+		):
+			page = wx.lib.scrolledpanel.ScrolledPanel(self._notebook, name=key)
+			sizer = wx.BoxSizer(wx.VERTICAL)
+			page.SetSizer(sizer)
+			self._notebook.AddPage(page, title)
+			self._page_helpers[key] = (page, guiHelper.BoxSizerHelper(page, sizer=sizer))
+		settingsSizer.Add(self._notebook, 1, wx.EXPAND)
 
+		page, sHelper = self._page("audio")
 		# --- Time-shift buffer checkbox ---
 		# Off by default: keeps a rolling ~10 minute local buffer of the
 		# live stream so the user can rewind/fast-forward it like a
 		# cassette tape. Requires the BASS backend.
 		self._timeshift_enabled = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for the time-shift/rewind feature setting.
 			label=_("&Enable time-shift buffer (rewind live radio, no effect on podcasts and audio books)")
 		)
@@ -112,37 +129,39 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._timeshift_duration_choice.SetSelection(sel_index)
 
 		self._timeshift_duration_hint = wx.StaticText(
-			self,
+			page,
 			# Translators: Grey explanatory hint shown under the buffer-duration choice, warning about disk usage for long buffers.
 			label=_("Longer buffers use more temporary disk space, especially for "
 			        "high-bitrate stations — a 5-hour buffer can use several gigabytes."),
 		)
+		self._timeshift_duration_hint.Wrap(620)
 		self._timeshift_duration_hint.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
 		sHelper.addItem(self._timeshift_duration_hint)
 
 		# --- Audio output device (BASS only) ---
 		self._audio_devices = []   # (index, name) list — populated from BASS
 		# Translators: Label for the main output-device choice in Settings (same purpose as the in-dialog device picker, but persisted here).
-		device_label = _("Audio output device (BASS backend):")
+		device_label = _("Audio &output device:")
 		self._device_choice = sHelper.addLabeledControl(
 			device_label,
 			wx.Choice,
 			# Translators: Placeholder shown in the device choice control while devices are still being fetched from BASS in the background.
 			choices=[_("Loading devices...")],
 		)
+		self._device_choice.SetSelection(0)
 		self._device_choice.SetName(device_label)
 
 		# Translators: Label for the choice between the two device-list refresh strategies below.
-		refresh_label = _("Audio device refresh mode (BASS backend):")
-		self._audio_device_refresh_label = wx.StaticText(self, label=refresh_label)
+		refresh_label = _("Audio &device detection:")
+		self._audio_device_refresh_label = wx.StaticText(page, label=refresh_label)
 		sHelper.addItem(self._audio_device_refresh_label)
 		self._audio_device_refresh_choice = wx.Choice(
-			self,
+			page,
 			choices=[
 				# Translators: One of the two audio-device refresh modes: always re-query BASS for current device numbers, slower but accurate if devices changed since NVDA started.
-				_("Reliable, refresh device numbers live"),
+				_("Reliable: check devices every time"),
 				# Translators: The other refresh mode: use the device list BASS already has cached, faster but can be stale if devices were plugged/unplugged.
-				_("Fast, use current BASS device list"),
+				_("Fast: use the known device list"),
 			],
 		)
 		self._audio_device_refresh_choice.SetName(refresh_label)
@@ -154,18 +173,14 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 
 		self._volume = sHelper.addLabeledControl(
 			# Translators: Label for the default-volume spin control.
-			_("Volume (0-100):"),
+			_("&Volume (0-200):"),
 			wx.SpinCtrl,
 			min=0,
 			max=200,
-			initial=config.conf["freeAudio"]["volume"],
+			initial=self._current_volume(),
 		)
 
 		# --- Audio effects (BASS only) ---
-		# Translators: Section heading above the audio-effects checklist and EQ controls.
-		self._fx_static = wx.StaticText(self, label=_("Audio Effects (BASS backend only):"))
-		sHelper.addItem(self._fx_static)
-
 		_fx_keys  = ["chorus", "compressor", "distortion",
 		             "echo", "flanger", "gargle", "reverb",
 		             "eq_bass", "eq_treble", "eq_vocal"]
@@ -198,7 +213,6 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		if self._fx_choice.GetCount():
 			self._fx_choice.SetSelection(0)
 		self._fx_choice.Bind(wx.EVT_CHECKLISTBOX, self._on_fx_check)
-		self._fx_choice.Bind(wx.EVT_LISTBOX,      self._on_fx_hover)
 
 		# --- EQ gain controls (shown only for active EQ bands) ---
 		self._eq_bands_settings = [
@@ -210,17 +224,17 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._eq_spins_settings = {}
 		self._eq_spin_labels_settings = {}
 		for band, label, default_db in self._eq_bands_settings:
-			lbl = wx.StaticText(self, label=label)
+			lbl = wx.StaticText(page, label=label)
 			sHelper.addItem(lbl)
 			saved_db = config.conf["freeAudio"].get("eq_gain_" + band, default_db)
-			spin = wx.SpinCtrl(self, min=-15, max=15, initial=int(saved_db))
+			spin = wx.SpinCtrl(page, min=-15, max=15, initial=int(saved_db))
 			spin.SetName(label)
 			sHelper.addItem(spin)
 			spin.Bind(wx.EVT_SPINCTRL, lambda evt, b=band: self._on_eq_gain_settings(evt, b))
 			self._eq_spins_settings[band] = spin
 			self._eq_spin_labels_settings[band] = lbl
 		# Translators: Label for the station-switch transition (crossfade) choice control.
-		_cf_label = _("Station &switch transition (BASS backend only):")
+		_cf_label = _("&Transition between stations:")
 		_cf_choices = [
 			# Translators: Choices for the crossfade setting, same wording and order as the in-app toggleStationTransition command's cycle (audioFxMixin.py) - continues for the next three lines.
 			_("Instant cut (no crossfade)"),
@@ -240,15 +254,17 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			self._cf_keys.index(_saved_cf) if _saved_cf in self._cf_keys else 0
 		)
 
+		page, sHelper = self._page("general")
 		# Translators: Checkbox label for auto-resuming the last-played station when NVDA starts.
-		self._resume = wx.CheckBox(self, label=_("&Resume last media when the application starts"))
+		self._resume = wx.CheckBox(page, label=_("&Resume last media when the application starts"))
 		self._resume.SetValue(config.conf["freeAudio"].get("resume_on_start", False))
 		sHelper.addItem(self._resume)
 
+		page, sHelper = self._page("notifications")
 		self._announce_track_changes = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for the track-change announcement setting (same feature as the toggleAnnounceTrackChanges command).
-			label=_("&Auto-announce track changes (ICY metadata)"),
+			label=_("&Announce track changes automatically"),
 		)
 		self._announce_track_changes.SetValue(
 			config.conf["freeAudio"].get("announce_track_changes", False)
@@ -257,9 +273,9 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 
 		# Translators: Label for the choice between NVDA's own synth and a separate SAPI5 voice for track-change announcements.
 		_voice_label = _("Track change &voice:")
-		sHelper.addItem(wx.StaticText(self, label=_voice_label))
+		sHelper.addItem(wx.StaticText(page, label=_voice_label))
 		self._track_change_voice = wx.Choice(
-			self,
+			page,
 			# Translators: The two voice-source choices for track-change announcements: NVDA's current synthesizer, or a separately selected SAPI5 voice.
 			choices=[_("Screen reader"), _("Windows voice (SAPI5)")],
 		)
@@ -274,9 +290,9 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		# SAPI5 voice selector — populated on a background thread to avoid blocking UI.
 		# Translators: Label for the specific SAPI5 voice picker, enabled only when SAPI5 is chosen above.
 		_sapi5v_label = _("Windows &voice:")
-		sHelper.addItem(wx.StaticText(self, label=_sapi5v_label))
+		sHelper.addItem(wx.StaticText(page, label=_sapi5v_label))
 		# Translators: Placeholder/first entry in the SAPI5 voice list, meaning 'use whatever the system's default SAPI5 voice is' rather than a specific named voice.
-		self._sapi5_voice_choice = wx.Choice(self, choices=[_("Default (system)")])
+		self._sapi5_voice_choice = wx.Choice(page, choices=[_("Default (system)")])
 		self._sapi5_voice_choice.SetName(_sapi5v_label)
 		self._sapi5_voice_choice.SetSelection(0)
 		_is_sapi5 = _saved_voice == "sapi5"
@@ -320,7 +336,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._track_change_voice.Bind(wx.EVT_CHOICE, _on_voice_combo)
 
 		self._mute_notifications = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for the mute-notifications setting (same feature as the toggleMuteNotifications command).
 			label=_("&Mute notifications (station changes, playback, recording)"),
 		)
@@ -330,20 +346,21 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		sHelper.addItem(self._mute_notifications)
 
 		self._braille_messages = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for whether freeAudio notifications also show on a connected braille display.
 			label=_("Send notifications to a &braille display through the screen reader"),
 		)
 		self._braille_messages.SetValue(_braille_messages_enabled())
 		sHelper.addItem(self._braille_messages)
-		braille_hint = wx.StaticText(self, label=_(
+		braille_hint = wx.StaticText(page, label=_(
 			"Optional: requires a running NVDA or JAWS screen reader and a connected braille display. "
 			"The application itself runs independently of the screen reader."))
 		braille_hint.Wrap(620)
 		sHelper.addItem(braille_hint)
 
+		page, sHelper = self._page("library")
 		self._save_liked_songs = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for the save-liked-songs setting (same feature as the toggleSaveLikedSongs command).
 			label=_("&Save liked songs to a text file"),
 		)
@@ -352,8 +369,9 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		)
 		sHelper.addItem(self._save_liked_songs)
 
+		page, sHelper = self._page("general")
 		# Translators: Label for the choice controlling what a single Ctrl+Win+P press does when nothing is currently playing.
-		hotkey_p_label = _("When Ctrl+Win+P is pressed with no active playback:")
+		hotkey_p_label = _("When the global play/pause shortcut is pressed while nothing is playing:")
 		hotkey_p_choices = [
 			# Translators: The two choices for a single Ctrl+Win+P press with nothing playing: resume where playback left off, or open the favourites list to pick something.
 			_("Resume last station"),
@@ -368,7 +386,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._hotkey_p_action.SetSelection(0 if current_action == "resume" else 1)
 
 		# Translators: Label for the choice controlling what a double Ctrl+Win+P press does.
-		hotkey_p_double_label = _("When Ctrl+Win+P is pressed twice:")
+		hotkey_p_double_label = _("When the global play/pause shortcut is pressed twice:")
 		hotkey_p_double_choices = [
 			# Translators: Choices for what a double/triple Ctrl+Win+P press can do - each opens a different freeAudio tab or performs a quick action; this same nine-item list is reused for both the double-press and triple-press settings (continues for the next eight lines).
 			_("Do nothing"),
@@ -377,7 +395,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			_("Open recording tab"),
 			_("Open timer tab"),
 			_("Open liked songs tab"),
-			_("Open addon settings"),
+			_("Open settings"),
 			_("Announce currently playing station"),
 			_("Stop radio"),
 		]
@@ -393,7 +411,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		)
 
 		# Translators: Label for the choice controlling what a triple Ctrl+Win+P press does; same nine choices as the double-press setting above.
-		hotkey_p_triple_label = _("When Ctrl+Win+P is pressed three times:")
+		hotkey_p_triple_label = _("When the global play/pause shortcut is pressed three times:")
 		hotkey_p_triple_choices = [
 			_("Do nothing"),
 			_("Open favourites list"),
@@ -401,7 +419,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			_("Open recording tab"),
 			_("Open timer tab"),
 			_("Open liked songs tab"),
-			_("Open addon settings"),
+			_("Open settings"),
 			_("Announce currently playing station"),
 			_("Stop radio"),
 		]
@@ -416,20 +434,21 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			_triple_map.index(current_triple) if current_triple in _triple_map else 0
 		)
 
+		page, sHelper = self._page("recording")
 		# --- Music Recognition ---
 		# Translators: Section heading above the ffmpeg-path setting used by the music-recognition feature.
-		sHelper.addItem(wx.StaticText(self, label=_("Music Recognition via Shazam (Ctrl+Win+I × 3):")))
+		sHelper.addItem(wx.StaticText(page, label=_("Music recognition and MP3 conversion")))
 		# Translators: Label for the ffmpeg.exe path text field.
-		ffmpeg_label = _("ffmpeg.exe path (optional; auto-used from addon folder if empty):")
-		sHelper.addItem(wx.StaticText(self, label=ffmpeg_label))
+		ffmpeg_label = _("&FFmpeg program (ffmpeg.exe, optional):")
+		sHelper.addItem(wx.StaticText(page, label=ffmpeg_label))
 		ffmpeg_sizer = wx.BoxSizer(wx.HORIZONTAL)
 		self._ffmpeg_path = wx.TextCtrl(
-			self,
+			page,
 			value=config.conf["freeAudio"].get("ffmpeg_path", ""),
 		)
 		self._ffmpeg_path.SetName(ffmpeg_label)
 		# Translators: Button label; opens a file-picker to choose ffmpeg.exe.
-		ffmpeg_browse = wx.Button(self, label=_("Brows&e..."))
+		ffmpeg_browse = wx.Button(page, label=_("Brows&e..."))
 		ffmpeg_sizer.Add(self._ffmpeg_path, 1, wx.EXPAND | wx.RIGHT, 5)
 		ffmpeg_sizer.Add(ffmpeg_browse, 0)
 		sHelper.addItem(ffmpeg_sizer, flag=wx.EXPAND)
@@ -438,27 +457,28 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		# --- Recordings folder ---
 		# Translators: Label for the custom recordings-folder path field.
 		rec_dir_label = _("Recordings folder:")
-		sHelper.addItem(wx.StaticText(self, label=rec_dir_label))
+		sHelper.addItem(wx.StaticText(page, label=rec_dir_label))
 		rec_dir_sizer = wx.BoxSizer(wx.HORIZONTAL)
 		self._recordings_dir = wx.TextCtrl(
-			self,
+			page,
 			value=config.conf["freeAudio"].get("recordings_dir", ""),
 		)
 		self._recordings_dir.SetName(rec_dir_label)
 		_default_hint = wx.StaticText(
-			self,
+			page,
 			# Translators: Grey hint under the recordings-folder field explaining what happens if it's left empty.
 			label=_("(empty = default: Documents\\freeAudio Recordings)"),
 		)
 		_default_hint.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
 		# Translators: Button label; opens a folder-picker to choose the recordings folder.
-		rec_dir_browse = wx.Button(self, label=_("Brow&se folder..."))
+		rec_dir_browse = wx.Button(page, label=_("Brow&se folder..."))
 		rec_dir_sizer.Add(self._recordings_dir, 1, wx.EXPAND | wx.RIGHT, 5)
 		rec_dir_sizer.Add(rec_dir_browse, 0)
 		sHelper.addItem(rec_dir_sizer, flag=wx.EXPAND)
 		sHelper.addItem(_default_hint)
 		rec_dir_browse.Bind(wx.EVT_BUTTON, self._on_browse_recordings_dir)
 
+		page, sHelper = self._page("library")
 		# --- Modules (which of the optional tabs exist at all) ---
 		# Same nvdaControls.CustomCheckListBox / comma-separated-keys
 		# pattern as "Audio book sources" below (see the comment there) -
@@ -498,7 +518,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		# search that takes a second on a local disk into one that takes
 		# minutes, or hang outright if the share is unreachable.
 		self._jukebox_search_network_drives = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for whether the jukebox disk search also scans network drives (off by default - see the comment above about search time).
 			label=_("Include &network drives when searching the jukebox"),
 		)
@@ -546,31 +566,32 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		# plain text) - they're saved separately, encrypted with the
 		# Windows Data Protection API; see getem.save_credentials().
 		# Translators: Section heading above the GETEM username/password fields.
-		sHelper.addItem(wx.StaticText(self, label=_("GETEM Audio Books Account:")))
+		sHelper.addItem(wx.StaticText(page, label=_("GETEM Audio Books Account:")))
 
 		# Translators: Label for the GETEM account username field.
 		getem_username_label = _("GETEM username:")
-		sHelper.addItem(wx.StaticText(self, label=getem_username_label))
+		sHelper.addItem(wx.StaticText(page, label=getem_username_label))
 		_saved_getem_username, _saved_getem_password = getem.load_credentials()
-		self._getem_username = wx.TextCtrl(self, value=_saved_getem_username)
+		self._getem_username = wx.TextCtrl(page, value=_saved_getem_username)
 		self._getem_username.SetName(getem_username_label)
 		sHelper.addItem(self._getem_username, flag=wx.EXPAND)
 
 		# Translators: Label for the GETEM account password field.
 		getem_password_label = _("GETEM password:")
-		sHelper.addItem(wx.StaticText(self, label=getem_password_label))
-		self._getem_password = wx.TextCtrl(self, value=_saved_getem_password, style=wx.TE_PASSWORD)
+		sHelper.addItem(wx.StaticText(page, label=getem_password_label))
+		self._getem_password = wx.TextCtrl(page, value=_saved_getem_password, style=wx.TE_PASSWORD)
 		self._getem_password.SetName(getem_password_label)
 		sHelper.addItem(self._getem_password, flag=wx.EXPAND)
 
 		_getem_hint = wx.StaticText(
-			self,
+			page,
 			# Translators: Grey hint under the GETEM credential fields explaining how they are stored (see the comment above).
 			label=_("Stored encrypted on this computer, for this Windows user only. Leave both fields empty and save to remove them."),
 		)
 		_getem_hint.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
 		sHelper.addItem(_getem_hint)
 
+		page, sHelper = self._page("recording")
 		# --- Recording output format ---
 		# Translators: Label for the recording-output-format choice control.
 		recording_format_label = _("Recording output format:")
@@ -605,11 +626,12 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			if _saved_bitrate in self._mp3_bitrate_values else 1
 		)
 
+		page, sHelper = self._page("general")
 		# --- Internet check ---
 		self._disable_internet_check = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for skipping the pre-playback internet reachability check.
-			label=_("&Disable internet connectivity check before playing (recommended if DNS is blocked)"),
+			label=_("Skip the &internet connection check before playing"),
 		)
 		self._disable_internet_check.SetValue(
 			config.conf["freeAudio"].get("disable_internet_check", False)
@@ -618,7 +640,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 
 		# --- Updates ---
 		self._auto_check_updates = wx.CheckBox(
-			self,
+			page,
 			# Translators: Checkbox label for the automatic update-check setting.
 			label=_("&Automatically check for updates on startup"),
 		)
@@ -627,18 +649,31 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		)
 		sHelper.addItem(self._auto_check_updates)
 
-		# Translators: Button label; triggers an immediate manual update check.
-		self._check_now_btn = wx.Button(self, label=_("Check for Updates &Now"))
-		self._check_now_btn.Bind(wx.EVT_BUTTON, self._on_check_now)
-		sHelper.addItem(self._check_now_btn)
-
 		# Translators: Button label; opens a dialog to reset freeAudio's settings and delete the data it has saved.
-		self._cleanup_btn = wx.Button(self, label=_("&Clean up: reset settings and delete saved data..."))
+		self._cleanup_btn = wx.Button(page, label=_("&Clean up: reset settings and delete saved data..."))
 		self._cleanup_btn.Bind(wx.EVT_BUTTON, self._on_cleanup)
 		sHelper.addItem(self._cleanup_btn)
 
 		# Load audio devices in the background.
 		threading.Thread(target=self._load_devices, daemon=True).start()
+
+		for page, _helper in self._page_helpers.values():
+			page.SetupScrolling(scroll_x=False, scrollToTop=False)
+		self._update_eq_spins_visibility()
+
+	def _page(self, key):
+		return self._page_helpers[key]
+
+	def show_page(self, key):
+		self._notebook.SetSelection(list(self._page_helpers).index(key))
+
+	def _current_volume(self):
+		"""The live volume, so saving other settings never lowers an amplified one."""
+		plugin = _get_freeAudio_plugin()
+		try:
+			return max(0, min(200, int(plugin._player.get_volume())))
+		except Exception:
+			return config.conf["freeAudio"]["volume"]
 
 	def _load_devices(self):
 		"""Fetch device list from BASS in background and pass it to the UI."""
@@ -702,29 +737,8 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 				break
 		self._device_choice.SetSelection(sel)
 
-	def _on_fx_hover(self, event):
-		"""Announce the enabled/disabled state of an effect when focused in the list."""
-		idx = event.GetSelection()
-		if idx != wx.NOT_FOUND:
-			label = self._fx_choice.GetString(idx)
-			is_checked = self._fx_choice.IsChecked(idx)
-			# Translators: Same "%(effect)s %(state)s" announcement pattern as radioDialog.py's _toggle_eq_band; spoken here when hovering an item in the Settings effects checklist. %(state)s is "enabled"/"disabled" below.
-			ui.message(_("%(effect)s %(state)s") % {
-				"effect": label,
-				"state": _("enabled") if is_checked else _("disabled"),
-			})
-		event.Skip()
-
 	def _on_fx_check(self, event):
 		"""Save to config and apply to player immediately when a selection changes."""
-		idx = event.GetInt()
-		is_checked = self._fx_choice.IsChecked(idx)
-		label = self._fx_choice.GetString(idx)
-		# Translators: Same announcement as the hover handler above, spoken here after actually toggling an effect via the checklist checkbox.
-		ui.message(_("%(effect)s %(state)s") % {
-			"effect": label,
-			"state": _("enabled") if is_checked else _("disabled"),
-		})
 		checked = self._fx_choice.GetCheckedItems()
 		active = [self._fx_keys[i] for i in checked if 0 <= i < len(self._fx_keys)]
 		fx_str = ",".join(active) if active else "none"
@@ -747,7 +761,9 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			visible = band in active_eq
 			self._eq_spins_settings[band].Show(visible)
 			self._eq_spin_labels_settings[band].Show(visible)
-		self.Layout()
+		page, _helper = self._page_helpers["audio"]
+		page.Layout()
+		page.FitInside()
 
 	def _on_eq_gain_settings(self, event, band):
 		"""Apply and save EQ gain change immediately from the settings panel."""
@@ -771,25 +787,6 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		) as dlg:
 			if dlg.ShowModal() == wx.ID_OK:
 				self._ffmpeg_path.SetValue(dlg.GetPath())
-
-	def _on_check_now(self, event):
-		"""Trigger a manual update check from the settings panel."""
-		self._check_now_btn.Disable()
-		# Translators: Temporary label on the Check for Updates Now button while the check is in progress.
-		self._check_now_btn.SetLabel(_("Checking..."))
-		def _run():
-			plugin = _get_freeAudio_plugin()
-			if plugin:
-				plugin._check_for_updates(silent=False)
-			wx.CallAfter(self._restore_check_btn)
-		threading.Thread(target=_run, daemon=True).start()
-
-	def _restore_check_btn(self):
-		"""Re-enable the check button after the update check completes."""
-		if self and self._check_now_btn:
-			self._check_now_btn.Enable()
-			# Translators: Restores the button's normal label once the manual update check finishes.
-			self._check_now_btn.SetLabel(_("Check for Updates &Now"))
 
 	def _on_browse_recordings_dir(self, event):
 		current = self._recordings_dir.GetValue().strip()
@@ -825,6 +822,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		try:
 			recordings_folder = recorder_module.validate_recordings_folder(self._recordings_dir.GetValue())
 		except Exception:
+			self.show_page("recording")
 			self._recordings_dir.SetFocus()
 			raise
 		vol = self._volume.GetValue()

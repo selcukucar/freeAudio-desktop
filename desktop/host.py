@@ -25,7 +25,7 @@ def module(name, **values):
 
 class AlertAccessible(wx.Accessible):
     def GetName(self, childId):
-        return wx.ACC_OK, self.GetWindow().GetLabel()
+        return wx.ACC_OK, self.GetWindow().GetLabelText()
 
     def GetRole(self, childId):
         return wx.ACC_OK, wx.ROLE_SYSTEM_ALERT
@@ -97,6 +97,7 @@ class Notifications:
         self.control.SetName('Notifications')
         self.control.SetAccessible(AlertAccessible(self.control))
         self.history = []
+        self.times = []
         self.outputs = []
         for name, class_name in [('nvda', 'NVDA'), ('jaws', 'Jaws')]:
             try:
@@ -114,6 +115,10 @@ class Notifications:
             except Exception:
                 logging.debug('Screen reader detection failed', exc_info=True)
         return None
+
+    def log_text(self):
+        """Newest first, so the latest message is read as the window opens."""
+        return '\n'.join(when + '  ' + text for when, text in reversed(list(zip(self.times, self.history))))
 
     def braille(self, text):
         if not wx.IsMainThread():
@@ -135,7 +140,8 @@ class Notifications:
         text = str(text)
         self.history.append(text)
         self.history = self.history[-100:]
-        self.control.SetLabel(text)
+        self.times = (self.times + [time.strftime('%H:%M')])[-100:]
+        self.control.SetLabelText(text)
         if getattr(self, 'on_layout', None) is not None:
             try:
                 self.on_layout()
@@ -182,13 +188,12 @@ class ButtonHelper:
         return button
 
 
-class SettingsPanel(wx.lib.scrolledpanel.ScrolledPanel):
+class SettingsPanel(wx.Panel):
     def __init__(self, parent):
         super().__init__(parent)
         sizer = wx.BoxSizer(wx.VERTICAL)
         self.makeSettings(sizer)
         self.SetSizer(sizer)
-        self.SetupScrolling(scroll_x=False)
 
     def postInit(self):
         pass
@@ -203,16 +208,41 @@ class SettingsDialog(wx.Dialog):
         self.panel = panelClass(self)
         if not settings['desktop'].get('update_repository'):
             self.panel._auto_check_updates.Hide()
-            self.panel._check_now_btn.Hide()
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(self.panel, 1, wx.EXPAND | wx.ALL, 8)
         outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(outer)
         self.panel.postInit()
+        from .accessibility import unique_mnemonics
+        unique_mnemonics(self)
+        values = settings['freeAudio']
+        live = {key: values[key] for key in values if key == 'audio_fx' or key.startswith('eq_gain_')}
+        modules = values.get('enabled_modules')
+        plugin = getattr(parent, 'plugin', None)
+        def cancel(event):
+            # Effects are previewed while the window is open; Cancel undoes them.
+            if not getattr(self.panel, '_settings_were_reset', False):
+                changed = {key: value for key, value in live.items() if values.get(key) != value}
+                values.update(changed)
+                try:
+                    for key, value in changed.items():
+                        if key == 'audio_fx':
+                            plugin._player.set_fx(value)
+                        else:
+                            plugin._player.set_eq_gain(key.removeprefix('eq_gain_'), value)
+                except Exception:
+                    logging.exception('Could not restore audio effects')
+            self.EndModal(wx.ID_CANCEL)
+        self.Bind(wx.EVT_BUTTON, cancel, id=wx.ID_CANCEL)
         def save(event):
             try:
                 self.panel.onSave()
                 settings.save()
+                dialog = getattr(plugin, '_dialog', None)
+                if dialog and values.get('enabled_modules') != modules:
+                    # Tabs are created with the library window; build it again.
+                    dialog._force_destroy()
+                    plugin._dialog = None
             except Exception as error:
                 logging.exception('Settings save failed')
                 wx.MessageBox(str(error), translate('Error'), wx.OK | wx.ICON_ERROR, self)

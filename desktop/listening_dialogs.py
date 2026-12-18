@@ -2,6 +2,7 @@
 import wx
 from .continue_listening import continuation_items, time_label
 from .sleep_timer import media_identity
+from .accessibility import unique_mnemonics
 
 
 class ContinueDialog(wx.Dialog):
@@ -29,6 +30,7 @@ class ContinueDialog(wx.Dialog):
         for button in (self.play, refresh, close): row.Add(button, 0, wx.ALL, 8)
         outer.Add(row, 0, wx.EXPAND | wx.ALL, 4)
         self.SetSizer(outer)
+        unique_mnemonics(self)
         self.rows = []
         self.list.Bind(wx.EVT_LISTBOX, lambda event: self.show_details())
         self.list.Bind(wx.EVT_LISTBOX_DCLICK, self.on_play)
@@ -117,6 +119,7 @@ class SleepDialog(wx.Dialog):
         for button in (start, self.cancel, close): row.Add(button, 0, wx.ALL, 6)
         outer.Add(row, 0, wx.EXPAND | wx.ALL, 6)
         self.SetSizer(outer)
+        unique_mnemonics(self)
         self.SetEscapeId(wx.ID_CLOSE)
         self.mode.Bind(wx.EVT_CHOICE, lambda event: self.minutes.Enable(self.mode.GetSelection() == 0))
         self.Bind(wx.EVT_CLOSE, self.on_close)

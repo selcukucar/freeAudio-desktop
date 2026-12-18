@@ -315,5 +315,7 @@ class Shortcuts:
             run.Disable()
             save.Disable()
             reset.Disable()
+        from .accessibility import unique_mnemonics
+        unique_mnemonics(dialog)
         dialog.ShowModal()
         dialog.Destroy()

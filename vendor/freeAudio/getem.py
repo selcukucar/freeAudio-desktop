@@ -51,7 +51,7 @@ log = logging.getLogger(__name__)
 GETEM_BASE_URL = "https://getem.boun.edu.tr"
 GETEM_CATALOG_URL = GETEM_BASE_URL + "/?q=katalog"
 GETEM_LOGIN_URL = GETEM_BASE_URL + "/user/login"
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 REQUEST_TIMEOUT = 15
 SEARCH_TIMEOUT = 20
 RESULTS_PER_QUERY = 100

@@ -324,7 +324,7 @@ class TimeshiftMixin:
 		if not ok:
 			_TIMESHIFT_REASON_MESSAGES = {
 				# Translators: One of the reasons a rewind/forward can fail, mapped from rewind_timeshift()'s return reason to a spoken message (continues for the next six lines: feature disabled, wrong backend, HLS unsupported, not enough buffer yet, buffer file not ready, engine error).
-				"bass_disabled":   _("Time-shift requires the BASS audio backend, which is currently disabled."),
+				"bass_disabled":   _("Time-shift is unavailable because the audio engine could not be started."),
 				"feature_disabled": _("Time-shift buffer is disabled. Enable it in freeAudio settings."),
 				"wrong_backend":   _("Time-shift is not available for the current playback backend."),
 				"hls_unsupported": _("Time-shift is not supported for this station's stream (no seekable audio could be extracted)."),

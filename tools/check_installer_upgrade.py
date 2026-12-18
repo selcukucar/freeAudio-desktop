@@ -90,10 +90,19 @@ def main():
         assert not (directory/'settings.json').exists() and not (directory/'data').exists()
 
     def uninstall(directory,registry_root):
+        # The installer resolves the real account folders, not the APPDATA override.
+        real=Path(os.environ['APPDATA'])/'freeAudioDesktop'
+        (real/'backups').mkdir(parents=True)
+        for name in ('settings.json','desktop.log','backups/old.zip'):(real/name).write_text('x')
+        temporary=Path(os.environ['TEMP'])/'freeAudio_timeshift_fixture.buf';temporary.write_text('x')
+        recording=Path.home()/'Documents/freeAudio Recordings/fixture.mp3'
+        recording.parent.mkdir(parents=True,exist_ok=True);recording.write_text('x')
+        (directory/'_internal/created-later.tmp').write_text('x')
         subprocess.run([str(directory/'unins000.exe'),'/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART'],
                        env=env,check=True,timeout=180)
         wait_for(lambda:not (directory/'freeAudioDesktop.exe').exists() and registered(registry_root) is None)
-        assert (profile/'settings.json').is_file() and (profile/'freeAudio_favorites.json').is_file()
+        wait_for(lambda:not real.exists() and not temporary.exists() and not directory.exists())
+        assert recording.read_text()=='x','User recordings must be kept'
 
     install(old,directory=current)
     (profile/'settings.json').write_text(json.dumps({'schema_version':1,'settings':{
@@ -112,7 +121,7 @@ def main():
     assert 'SCOPE_CONFLICT:' in log_text(log)
     assert not conflict.exists()
     uninstall(current,winreg.HKEY_CURRENT_USER)
-    print('Legacy/current-user upgrade, explicit scope, conflict prevention and retained Roaming profile: OK',flush=True)
+    print('Legacy/current-user upgrade, explicit scope, conflict prevention and complete removal: OK',flush=True)
 
     # With no previous install and no scope/DIR overrides, Program Files must win.
     install(setup)
@@ -126,7 +135,7 @@ def main():
     assert 'SCOPE_CONFLICT:' in log_text(log)
     assert not conflict.exists()
     uninstall(machine,winreg.HKEY_LOCAL_MACHINE)
-    print('Default Program Files/all-users install, upgrade, conflict prevention and unchanged Roaming data: OK',flush=True)
+    print('Default Program Files/all-users install, upgrade, conflict prevention and complete removal: OK',flush=True)
 
 
 if __name__=='__main__':main()

@@ -1,3 +1,55 @@
+# 2026.12
+
+Sürüm numaraları artık yıl ve ayı gösterir. / Version numbers now show the year and month.
+
+### Arayüz
+- Bütün işlevler menü çubuğunda toplandı; ana pencerede yalnız oynatma denetimleri kaldı.
+- Ayarlar beş sayfaya ayrıldı. NVDA eklentisinden kalan seçenekler ve ifadeler kaldırıldı.
+- Uygulamanın kendi simgesi var.
+
+### Yeni
+- Geri bildirim penceresi: bir kez yazın, ne gönderileceğini görün, gönderin.
+- Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
+- Yardım menüsünde güncel kısayol listesi ve yenilikler.
+- Dil değişince uygulama yeniden başlatmayı önerir.
+
+### Erişilebilirlik
+- Adı okunmayan liste ve düzenleme alanlarına ad verildi.
+- Aynı pencerede çakışan Alt kısayolları ayrıldı.
+- Ses efektleri listesi onay kutusu durumunu doğru bildirir; tekrarlanan duyurular kaldırıldı.
+
+### Düzeltmeler
+- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
+- İndirmeler, geçmiş veya uyku zamanlayıcısı açıkken çıkınca oluşabilen çökme giderildi.
+- Ayarlarda İptal, denenen ses efektlerini geri alır.
+- Kaldırma; ayarları, kitaplıkları ve günlükleri de siler. Kayıtlarınıza dokunmaz.
+
+## English
+
+### Interface
+- Every command is now in a menu bar; the main window keeps only the playback controls.
+- Settings is divided into five pages. Options and wording left over from the NVDA add-on are gone.
+- The application has its own icon.
+
+### New
+- Feedback window: write once, see what is sent, and send it.
+- Hide to the notification area. Starting the application again brings the open window forward.
+- A current shortcut list and release news in the Help menu.
+- The application offers to restart after a language change.
+
+### Accessibility
+- Lists and edit fields that had no spoken name now have one.
+- Alt shortcuts that clashed within a window are now separate.
+- The audio effects list reports its check boxes correctly, and repeated announcements are gone.
+
+### Fixes
+- Windows voices were not listed in Settings; fixed.
+- Fixed a crash that could occur when exiting with downloads, history or the sleep timer open.
+- Cancel in Settings reverts audio effects you tried.
+- Uninstalling also removes settings, libraries and logs. It does not touch your recordings.
+
+Paketler dijital olarak imzalı değildir. / The packages are not digitally signed.
+
 # 2.2.1
 
 - Ana pencereye Dinlemeye devam et eklendi: yarım kalan podcastler ve sesli kitaplar konumlarıyla listelenir; mevcut çevrimdışı podcast dosyası kullanılır.

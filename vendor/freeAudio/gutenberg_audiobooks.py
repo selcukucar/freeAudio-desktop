@@ -110,7 +110,7 @@ ARCHIVE_DOWNLOAD_BASE = "https://archive.org/download/"
 ARCHIVE_DETAILS_BASE = "https://archive.org/details/"
 ARCHIVE_DETAILS_URL_RE = re.compile(
 	r"^https?://(?:www\.)?archive\.org/details/([A-Za-z0-9._-]+)", re.IGNORECASE)
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 # Same rationale as the equivalent constants in podcast.py / librivox.py.
 _MAX_RESPONSE_BYTES = 10 * 1024 * 1024  # 10 MB
 

@@ -243,13 +243,13 @@ msgstr "FreeAudio sesini 5 azalt"
 #. podcasts/audiobooks/GETEM chapters only.
 #: addon\globalPlugins\freeAudio\audioFxMixin.py:61
 msgid "Increase podcast, audio book and jukebox playback speed"
-msgstr "Podcast, sesli kitap ve müzik kutusu  oynatma hızını artır"
+msgstr "Podcast, sesli kitap ve müzik kutusu oynatma hızını artır"
 
 #. Translators: Name of an NVDA command; slows down playback rate,
 #. podcasts/audiobooks/GETEM chapters only.
 #: addon\globalPlugins\freeAudio\audioFxMixin.py:70
 msgid "Decrease podcast, audio book and jukebox playback speed"
-msgstr "Podcast, sesli kitap ve müzik kutusu  oynatma hızını düşür"
+msgstr "Podcast, sesli kitap ve müzik kutusu oynatma hızını düşür"
 
 #. Translators: Spoken when the playback-rate command returns the rate to
 #. normal (1.0x).
@@ -278,7 +278,7 @@ msgstr ""
 #. playing a live radio station rather than a podcast/audiobook.
 #: addon\globalPlugins\freeAudio\audioFxMixin.py:91
 msgid "Playback speed control is only available for podcasts."
-msgstr "Oynatma hızı kontrolü yalnızca podcast'ler için kullanılabilir."
+msgstr "Oynatma hızı kontrolü yalnızca podcastler için kullanılabilir."
 
 #. Translators: Generic fallback spoken when the playback-rate change fails
 #. for an unrecognised reason.
@@ -434,7 +434,7 @@ msgstr "İstasyon ayarlama sesi efekti"
 msgid ""
 "Add a bookmark at the current position (audio books, podcasts, jukebox)"
 msgstr ""
-"Mevcut konuma bir yer imi ekle (sesli kitaplar, podcast’ler, müzik kutusu)"
+"Mevcut konuma bir yer imi ekle (sesli kitaplar, podcastler, müzik kutusu)"
 
 #. Translators: Spoken when the add-bookmark command is used on a live radio
 #. station.
@@ -442,7 +442,7 @@ msgstr ""
 msgid ""
 "Bookmarks are available for audio books, podcasts and jukebox tracks only"
 msgstr ""
-"Yer imleri yalnızca sesli kitaplar, podcast’ler ve jukebox parçaları için "
+"Yer imleri yalnızca sesli kitaplar, podcastler ve jukebox parçaları için "
 "mevcuttur"
 
 #. Translators: Spoken when the current playback position can't be read, so no
@@ -1410,7 +1410,7 @@ msgid ""
 "this podcast once."
 msgstr ""
 "Podcast bölümleri henüz yüklenmedi. freeAudio penceresini açın ve bu "
-"podcast’i bir kez seçin."
+"podcasti bir kez seçin."
 
 #. Translators: Spoken when trying to play the previous episode while already
 #. on the first one in the list.
@@ -1597,8 +1597,8 @@ msgstr ""
 #: addon\globalPlugins\freeAudio\playbackCoreMixin.py:1397
 msgid "Transpose only applies to podcasts, audio books and jukebox tracks"
 msgstr ""
-"Perde değişimi yalnızca podcast’ler, sesli kitaplar ve müzik kutusu "
-"parçaları için geçerlidir"
+"Perde değişimi yalnızca podcastler, sesli kitaplar ve müzik kutusu parçaları"
+" için geçerlidir"
 
 #. Translators: Spoken when pitch transpose can't be applied because the
 #. optional bass_fx library isn't installed.
@@ -1615,7 +1615,7 @@ msgstr ""
 #: addon\globalPlugins\freeAudio\playbackCoreMixin.py:1387
 msgid "Lower pitch transpose (podcasts, audio books and jukebox tracks)"
 msgstr ""
-"Düşük perdeye transpozisyon (podcast'ler, sesli kitaplar ve müzik kutusu "
+"Düşük perdeye transpozisyon (podcastler, sesli kitaplar ve müzik kutusu "
 "parçaları)"
 
 #. Only caller now is _play_station()'s _apply_profile_and_play()
@@ -1904,7 +1904,7 @@ msgstr "Beğenilen Şarkılar"
 #: addon\globalPlugins\freeAudio\radioDialog.py:724
 #: addon\globalPlugins\freeAudio\settingsPanel.py:474
 msgid "Podcasts"
-msgstr "Podcast'ler"
+msgstr "Podcastler"
 
 #. Translators: Tab label for the audio-book library (GETEM/LibriVox/Project
 #. Gutenberg).
@@ -2084,7 +2084,7 @@ msgstr "Ka&pat"
 #: addon\globalPlugins\freeAudio\radioDialog.py:977
 msgid "Podcasts are disabled - enable them in freeAudio settings to use this"
 msgstr ""
-"Podcast’ler devre dışı – kullanmak için freeAudio ayarlarında etkinleştirin"
+"Podcastler devre dışı – kullanmak için freeAudio ayarlarında etkinleştirin"
 
 #. Translators: Spoken when the Audio Books shortcut is pressed but the Audio
 #. Books module is disabled in settings.
@@ -3776,7 +3776,7 @@ msgstr[1] "%d şarkı kaldırıldı"
 #: addon\globalPlugins\freeAudio\radioDialog.py:5942
 #, python-format
 msgid "Do you want to remove \"%s\" from liked songs?"
-msgstr "\"%s\" şarkısını beğenilenlerden  kaldırmak istiyor musunuz?"
+msgstr "\"%s\" şarkısını beğenilenlerden kaldırmak istiyor musunuz?"
 
 #. Translators: Title of the remove-song confirmation dialog.
 #: addon\globalPlugins\freeAudio\radioDialog.py:5944
@@ -3816,7 +3816,7 @@ msgstr "Şarkı sözü bulunamadı: %s"
 msgid ""
 "Search podcasts, or enter a podcast feed URL. Press enter to search or add"
 msgstr ""
-"Podcast'lerde arama yapın veya bir podcast yayın URL'si girin. Arama yapmak "
+"Podcastlerde arama yapın veya bir podcast yayın URL'si girin. Arama yapmak "
 "veya eklemek için Enter tuşuna basın"
 
 #. --- Search results list ---
@@ -4084,7 +4084,7 @@ msgstr "Lütfen bir arama terimi veya podcast yayın URL'si girin."
 #. Translators: Spoken when a podcast keyword search starts.
 #: addon\globalPlugins\freeAudio\radioDialog.py:6813
 msgid "Searching for podcasts..."
-msgstr "Podcast'ler aranıyor..."
+msgstr "Podcastler aranıyor..."
 
 #. Translators: Spoken when a podcast keyword search returns no results.
 #: addon\globalPlugins\freeAudio\radioDialog.py:6827
@@ -4105,7 +4105,7 @@ msgstr "%d podcast' bulundu."
 #: addon\globalPlugins\freeAudio\radioDialog.py:6856
 #: addon\globalPlugins\freeAudio\radioDialog.py:6966
 msgid "This podcast has no feed URL."
-msgstr "Bu podcast'in akış URL'si yok."
+msgstr "Bu podcastin akış URL'si yok."
 
 #. Translators: Placeholder row shown in the episode-preview list while
 #. fetching a feed to preview.
@@ -4985,7 +4985,7 @@ msgstr "Müzik kkutusu listesi (müzik dosyalarınız silinmez)"
 #: addon\globalPlugins\freeAudio\resetDialog.py:119
 msgid "Saved resume positions (podcasts, audio books, Jukebox folders)"
 msgstr ""
-"Kaydedilen devam pozisyonları (podcast’ler, sesli kitaplar, müzik kutusu "
+"Kaydedilen devam pozisyonları (podcastler, sesli kitaplar, müzik kutusu "
 "klasörleri)"
 
 #. Translators: Check box in the clean-up dialog; deletes all bookmarks of
@@ -5106,7 +5106,7 @@ msgid ""
 "&Enable time-shift buffer (rewind live radio, no effect on podcasts and "
 "audio books)"
 msgstr ""
-"Zaman kaydırma &tamponunu etkinleştir (canlı radyoyu geri sar,podcast ya da "
+"Zaman kaydırma &tamponunu etkinleştir (canlı radyoda geri sarma; podcast ve "
 "sesli kitapları etkilemez)"
 
 #. Translators: Label for the time-shift buffer-length choice control.
@@ -5395,7 +5395,7 @@ msgstr "Mod&üller:"
 #. network drives (off by default - see the comment above about search time).
 #: addon\globalPlugins\freeAudio\settingsPanel.py:498
 msgid "Include &network drives when searching the jukebox"
-msgstr "Müzik kutusu için  arama yaparken a&ğ sürücülerini de dahil et"
+msgstr "Müzik kutusu için arama yaparken a&ğ sürücülerini de dahil et"
 
 #. Translators: Label for the audio-book-sources checklist (which catalogs to
 #. search/show).
@@ -5990,7 +5990,7 @@ msgstr "Kanal sayısı"
 #. own %d-based unit string.
 #: addon\globalPlugins\freeAudio\trackInfoMixin.py:912
 msgid "Bit depth"
-msgstr "Bit depth"
+msgstr "Bit derinliği"
 
 #: addon\globalPlugins\freeAudio\trackInfoMixin.py:912
 #, python-format
@@ -6223,7 +6223,7 @@ msgid ""
 "if one is playing, or download the episode if a podcast is playing"
 msgstr ""
 "İstasyon oynatılıyorsa favorilere ekle; podcast oynatılıyorsa bölümü, kitap "
-"oynatılıyorsa kitabın tamamını  indir"
+"oynatılıyorsa kitabın tamamını indir"
 
 #. Translators: Spoken when this shortcut is pressed while something is
 #. playing that is neither a station, podcast episode, nor audio book (e.g. a
@@ -6231,7 +6231,7 @@ msgstr ""
 #: addon\globalPlugins\freeAudio\__init__.py:1201
 msgid "The shortcut is only for stations, podcasts or audio books"
 msgstr ""
-"Bu kısayol yalnızca radyo istasyonları, podcast'ler veya sesli kitaplar için"
+"Bu kısayol yalnızca radyo istasyonları, podcastler veya sesli kitaplar için"
 
 #. Translators: Spoken when the currently playing station is already saved in
 #. favourites; %s is the station name.
@@ -6529,7 +6529,7 @@ msgid "Radio, podcasts, audio books and local music"
 msgstr "Radyo, podcast, sesli kitap ve yerel müzik"
 
 msgid "&Open library"
-msgstr "&Kütüphaneyi aç"
+msgstr "Kütüphaneyi &aç"
 
 msgid "&Settings"
 msgstr "&Ayarlar"
@@ -6544,13 +6544,13 @@ msgid "&Language / Dil"
 msgstr "&Dil / Language"
 
 msgid "Check for &updates"
-msgstr "&Güncellemeleri denetle"
+msgstr "Gün&cellemeleri denetle"
 
 msgid "&Help"
 msgstr "&Yardım"
 
 msgid "E&xit"
-msgstr "&Çıkış"
+msgstr "Çı&kış"
 
 msgid "Commands and shortcuts"
 msgstr "Komutlar ve kısayollar"
@@ -6613,7 +6613,7 @@ msgid "This shortcut is assigned to another command."
 msgstr "Bu kısayol başka bir komuta atanmış."
 
 msgid "Profile &backup and restore"
-msgstr "Profil &yedekleme ve geri yükleme"
+msgstr "&Profil yedekleme ve geri yükleme"
 
 msgid "Profile backup and restore"
 msgstr "Profil yedekleme ve geri yükleme"
@@ -6721,7 +6721,7 @@ msgid "Stop instant &recording"
 msgstr "Anlık &kaydı durdur"
 
 msgid "Open recordings &folder"
-msgstr "Kayıt &klasörünü aç"
+msgstr "Kayıt k&lasörünü aç"
 
 msgid "A recording operation is already in progress."
 msgstr "Bir kayıt işlemi zaten devam ediyor."
@@ -6764,7 +6764,7 @@ msgid "Playback stopped"
 msgstr "Oynatma durduruldu"
 
 msgid "Current media: %s"
-msgstr "Geçerli medya: %s"
+msgstr "Çalan: %s"
 
 msgid "Stopping playback..."
 msgstr "Oynatma durduruluyor..."
@@ -6853,7 +6853,7 @@ msgid "Version %s is available. Use the update button to download it."
 msgstr "%s sürümü hazır. Güncelleme düğmesinden indirebilirsiniz."
 
 msgid "Download &update %s..."
-msgstr "%s &güncellemesini indir..."
+msgstr "%s gün&cellemesini indir..."
 
 msgid "Playback"
 msgstr "Oynatma"
@@ -6877,7 +6877,7 @@ msgid "Could not change volume. Please try again."
 msgstr "Ses düzeyi değiştirilemedi. Lütfen yeniden deneyin."
 
 msgid "&Downloads and offline podcasts"
-msgstr "İ&ndirmeler ve çevrimdışı podcastler"
+msgstr "&İndirmeler ve çevrimdışı podcastler"
 
 msgid "Downloads and offline podcasts"
 msgstr "İndirmeler ve çevrimdışı podcastler"
@@ -7098,7 +7098,7 @@ msgid "Recording shortcut unavailable: %s"
 msgstr "Kayıt kısayolu kullanılamıyor: %s"
 
 msgid "&Continue listening"
-msgstr "&Dinlemeye devam et"
+msgstr "Dinlemeye &devam et"
 
 msgid "Continue listening"
 msgstr "Dinlemeye devam et"
@@ -7307,6 +7307,337 @@ msgstr "Dil / Language"
 msgid "Exit"
 msgstr "Çıkış"
 
+msgid "&File"
+msgstr "&Dosya"
+
+msgid "&Playback"
+msgstr "&Oynatma"
+
+msgid "&Library"
+msgstr "&Kütüphane"
+
+msgid "&Tools"
+msgstr "&Araçlar"
+
+msgid "Hide to &notification area"
+msgstr "&Bildirim alanına gizle"
+
+msgid "Hide to notification area"
+msgstr "Bildirim alanına gizle"
+
+msgid "&Stop playback"
+msgstr "Oynatmayı &durdur"
+
+msgid "Play l&ast media"
+msgstr "&Son dinleneni oynat"
+
+msgid "P&revious episode / chapter"
+msgstr "Ö&nceki bölüm"
+
+msgid "&Next episode / chapter"
+msgstr "Son&raki bölüm"
+
+msgid "&Decrease volume"
+msgstr "Sesi a&zalt"
+
+msgid "&Increase volume"
+msgstr "Sesi ar&tır"
+
+msgid "&Output device..."
+msgstr "&Çıkış aygıtı..."
+
+msgid "S&tart radio recording"
+msgstr "Radyo &kaydını başlat"
+
+msgid "S&top radio recording"
+msgstr "Radyo &kaydını durdur"
+
+msgid "Sleep ti&mer"
+msgstr "&Uyku zamanlayıcısı"
+
+msgid "Sleep ti&mer (active)"
+msgstr "&Uyku zamanlayıcısı (etkin)"
+
+msgid "&All stations"
+msgstr "&Tüm istasyonlar"
+
+msgid "&Favourites"
+msgstr "&Favoriler"
+
+msgid "&Podcasts"
+msgstr "&Podcastler"
+
+msgid "Audio &books"
+msgstr "&Sesli kitaplar"
+
+msgid "&Jukebox"
+msgstr "&Müzik kutusu"
+
+msgid "&Liked songs"
+msgstr "&Beğenilen şarkılar"
+
+msgid "&Scheduled recordings"
+msgstr "P&lanlı kayıtlar"
+
+msgid "&Timers and alarms"
+msgstr "&Zamanlayıcılar ve alarmlar"
+
+msgid "&Settings..."
+msgstr "&Ayarlar..."
+
+msgid "&Commands and shortcuts..."
+msgstr "&Komutlar ve kısayollar..."
+
+msgid "&Language / Dil..."
+msgstr "&Dil / Language..."
+
+msgid "&Keyboard shortcuts"
+msgstr "&Klavye kısayolları"
+
+msgid "Keyboard shortcuts"
+msgstr "Klavye kısayolları"
+
+msgid "&What's new"
+msgstr "Ye&nilikler"
+
+msgid "What's new"
+msgstr "Yenilikler"
+
+msgid "What's new in version %s"
+msgstr "%s sürümündeki yenilikler"
+
+msgid "Send &feedback..."
+msgstr "&Geri bildirim gönder..."
+
+msgid "Send feedback"
+msgstr "Geri bildirim gönder"
+
+msgid "Help"
+msgstr "Yardım"
+
+msgid "Check for updates"
+msgstr "Güncellemeleri denetle"
+
+msgid "&Show freeAudio Desktop"
+msgstr "freeAudio Desktop uygulamasını &göster"
+
+msgid "&Type of feedback"
+msgstr "Geri bildirim &türü"
+
+msgid "Report a problem"
+msgstr "Sorun bildirme"
+
+msgid "Suggest a feature"
+msgstr "Öneri"
+
+msgid "Ask a question"
+msgstr "Soru"
+
+msgid "Other"
+msgstr "Diğer"
+
+msgid "S&ubject"
+msgstr "&Konu"
+
+msgid "&Message: what happened, and what did you expect?"
+msgstr "&İleti: ne oldu, ne olmasını bekliyordunuz?"
+
+msgid "&E-mail address for a reply (optional)"
+msgstr "Yanıt için &e-posta adresi (isteğe bağlı)"
+
+msgid "&Include the technical details below"
+msgstr "Aşağıdaki teknik &bilgileri ekle"
+
+msgid "Technical details"
+msgstr "Teknik bilgiler"
+
+msgid ""
+"Send opens the completed form on GitHub; confirm it there. A GitHub account "
+"is needed and messages are public."
+msgstr ""
+"Gönder, doldurulmuş formu GitHub’da açar; gönderimi orada onaylayın. GitHub "
+"hesabı gerekir ve iletiler herkese açıktır."
+
+msgid "Your message is sent directly to the developer."
+msgstr "İletiniz doğrudan geliştiriciye gönderilir."
+
+msgid "&Send"
+msgstr "&Gönder"
+
+msgid "Send by e-&mail"
+msgstr "E-&postayla gönder"
+
+msgid "C&opy message"
+msgstr "İletiyi k&opyala"
+
+msgid "Message copied."
+msgstr "İleti kopyalandı."
+
+msgid "Write a subject first."
+msgstr "Önce konuyu yazın."
+
+msgid "Write your message first."
+msgstr "Önce iletinizi yazın."
+
+msgid "The clipboard is in use. Please try again."
+msgstr "Pano kullanımda. Lütfen yeniden deneyin."
+
+msgid "The browser could not be opened. Use Copy message instead."
+msgstr "Tarayıcı açılamadı. Bunun yerine İletiyi kopyala düğmesini kullanın."
+
+msgid "The completed form opened in your browser. Confirm it there."
+msgstr "Doldurulmuş form tarayıcınızda açıldı. Gönderimi orada onaylayın."
+
+msgid ""
+"The form opened in your browser. Your message is long, so it was copied; "
+"paste it into the description."
+msgstr ""
+"Form tarayıcınızda açıldı. İletiniz uzun olduğu için panoya kopyalandı; "
+"açıklama alanına yapıştırın."
+
+msgid "No e-mail program could be opened. Use Copy message instead."
+msgstr ""
+"E-posta programı açılamadı. Bunun yerine İletiyi kopyala düğmesini kullanın."
+
+msgid "Sending feedback..."
+msgstr "Geri bildirim gönderiliyor..."
+
+msgid ""
+"Feedback could not be sent. Your text is kept; check the connection and try "
+"again."
+msgstr ""
+"Geri bildirim gönderilemedi. Metniniz duruyor; bağlantıyı denetleyip yeniden"
+" deneyin."
+
+msgid "Feedback sent. Thank you."
+msgstr "Geri bildirim gönderildi. Teşekkürler."
+
+msgid "No notifications yet."
+msgstr "Henüz bildirim yok."
+
+msgid "freeAudio Desktop is in the notification area and keeps working."
+msgstr "freeAudio Desktop bildirim alanında çalışmayı sürdürüyor."
+
+msgid "Open the library with %s."
+msgstr "Kütüphaneyi %s ile açabilirsiniz."
+
+msgid "freeAudio Desktop on GitHub"
+msgstr "GitHub’da freeAudio Desktop"
+
+msgid "Choose the application language."
+msgstr "Uygulama dilini seçin."
+
+msgid ""
+"The new language is used after a restart. Restart freeAudio Desktop now?"
+msgstr ""
+"Yeni dil, uygulama yeniden başlatılınca kullanılır. freeAudio Desktop şimdi "
+"yeniden başlatılsın mı?"
+
+msgid "The help page could not be opened."
+msgstr "Yardım sayfası açılamadı."
+
+msgid ""
+"Playback speed cannot be changed because an audio component is missing. "
+"Reinstall the application."
+msgstr ""
+"Bir ses bileşeni eksik olduğu için çalma hızı değiştirilemiyor. Uygulamayı "
+"yeniden kurun."
+
+msgid ""
+"Pitch cannot be changed because an audio component is missing. Reinstall the"
+" application."
+msgstr ""
+"Bir ses bileşeni eksik olduğu için perde değiştirilemiyor. Uygulamayı "
+"yeniden kurun."
+
+msgid ""
+"ffmpeg.exe not found. Download ffmpeg from https://ffmpeg.org/download.html "
+"and select ffmpeg.exe on the Recording page of Settings."
+msgstr ""
+"ffmpeg.exe bulunamadı. FFmpeg’i https://ffmpeg.org/download.html adresinden "
+"indirin ve Ayarlar’ın Kayıt sayfasında ffmpeg.exe dosyasını seçin."
+
+msgid ""
+"Podcasts and audio books cannot be recorded. Use the download command in the"
+" episode or book menu instead."
+msgstr ""
+"Podcast ve sesli kitaplar kaydedilemez. Bunun yerine bölüm veya kitap "
+"menüsündeki indirme komutunu kullanın."
+
+msgid "Audio &output device:"
+msgstr "Ses çı&kış aygıtı:"
+
+msgid "Audio &device detection:"
+msgstr "Ses ay&gıtı algılama:"
+
+msgid "Reliable: check devices every time"
+msgstr "Güvenilir: aygıtları her seferinde denetle"
+
+msgid "Fast: use the known device list"
+msgstr "Hızlı: bilinen aygıt listesini kullan"
+
+msgid "&Volume (0-200):"
+msgstr "&Ses düzeyi (0-200):"
+
+msgid "Audio effects"
+msgstr "Ses efektleri"
+
+msgid "&Transition between stations:"
+msgstr "İstasyonlar arası &geçiş:"
+
+msgid "&Announce track changes automatically"
+msgstr "Parça değişikliklerini &otomatik bildir"
+
+msgid ""
+"When the global play/pause shortcut is pressed while nothing is playing:"
+msgstr "Hiçbir şey çalmıyorken genel oynat/duraklat kısayoluna basılınca:"
+
+msgid "When the global play/pause shortcut is pressed twice:"
+msgstr "Genel oynat/duraklat kısayoluna iki kez basılınca:"
+
+msgid "When the global play/pause shortcut is pressed three times:"
+msgstr "Genel oynat/duraklat kısayoluna üç kez basılınca:"
+
+msgid "Open settings"
+msgstr "Ayarları aç"
+
+msgid "Music recognition and MP3 conversion"
+msgstr "Müzik tanıma ve MP3 dönüştürme"
+
+msgid "&FFmpeg program (ffmpeg.exe, optional):"
+msgstr "&FFmpeg programı (ffmpeg.exe, isteğe bağlı):"
+
+msgid "Skip the &internet connection check before playing"
+msgstr "Çalmadan önceki &internet denetimini atla"
+
+msgid "General"
+msgstr "Genel"
+
+msgid "Playback and sound"
+msgstr "Çalma ve ses"
+
+msgid "Library"
+msgstr "Kütüphane"
+
+msgid ""
+"Time-shift is unavailable because the audio engine could not be started."
+msgstr "Ses motoru başlatılamadığı için zaman kaydırma kullanılamıyor."
+
+msgid "Left"
+msgstr "Sol"
+
+msgid "Right"
+msgstr "Sağ"
+
+msgid "Up"
+msgstr "Yukarı"
+
+msgid "Down"
+msgstr "Aşağı"
+
+msgid "Space"
+msgstr "Boşluk"
+
 #~ msgid ""
 #~ "\n"
 #~ "## Changelog for 2026.25.2\n"
@@ -7393,9 +7724,9 @@ msgstr "Çıkış"
 #~ "\n"
 #~ "- **Jukebox artık Favoriler ile aynı özelliklere sahip:** Jukebox sekmesindeki öğeler artık yeniden sıralanabiliyor (virgül tuşuyla al/bırak), yeniden adlandırılabiliyor (özel görünen ad, diskteki dosya/klasöre dokunmaz), gruplara atanabiliyor, JSON (gruplar + dosya başına ses profilleri dahil tam içerik) veya M3U (yalnızca yol + özel ad) olarak dışa/içe aktarılabiliyor. Ayrıca her öğe için yeni \"freeAudio Jukebox\" kategorisi altında otomatik NVDA girdi hareketi kısayolu oluşturuluyor — iletişim kutusu kapalıyken bile çalışır.\n"
 #~ "\n"
-#~ "- **Modül başına etkinleştirme/devre dışı bırakma:** Ayarlara eklenen yeni \"Modüller\" onay listesi ile Podcast'ler, Sesli Kitaplar ve Jukebox sekmeleri tamamen kapatılabiliyor. Üçü de varsayılan olarak açık gelir; mevcut kullanıcılar bir değişiklik görmez. Bir modül kapatıldığında sekmesi ve ilgili hareketleri gizlenir, ancak kayıtlı veriler (abonelikler, kütüphane, jukebox girdileri) asla silinmez — yeniden açıldığında her şey olduğu gibi geri gelir.\n"
+#~ "- **Modül başına etkinleştirme/devre dışı bırakma:** Ayarlara eklenen yeni \"Modüller\" onay listesi ile Podcastler, Sesli Kitaplar ve Jukebox sekmeleri tamamen kapatılabiliyor. Üçü de varsayılan olarak açık gelir; mevcut kullanıcılar bir değişiklik görmez. Bir modül kapatıldığında sekmesi ve ilgili hareketleri gizlenir, ancak kayıtlı veriler (abonelikler, kütüphane, jukebox girdileri) asla silinmez — yeniden açıldığında her şey olduğu gibi geri gelir.\n"
 #~ "\n"
-#~ "- **Jukebox/Sesli Kitaplar/Podcast'ler listelerinde düz Sol/Sağ ile arama:** Bu sekmelerdeki öğe listelerinde Sol/Sağ tuşları artık çalmakta olan öğe içinde ileri/geri sarıyor; global Ctrl+Win+J/K komutlarıyla aynı yöntemleri çağırır. Bölüm/parça değiştirme hâlâ Ctrl+Sol/Sağ ve F3/F4 ile yapılıyor; Önceki ve sonraki sayfa tuşları hız, shift+sol ve shift+sağ yön tuşları da perde değişimi için kullanılabilir..\n"
+#~ "- **Jukebox/Sesli Kitaplar/Podcastler listelerinde düz Sol/Sağ ile arama:** Bu sekmelerdeki öğe listelerinde Sol/Sağ tuşları artık çalmakta olan öğe içinde ileri/geri sarıyor; global Ctrl+Win+J/K komutlarıyla aynı yöntemleri çağırır. Bölüm/parça değiştirme hâlâ Ctrl+Sol/Sağ ve F3/F4 ile yapılıyor; Önceki ve sonraki sayfa tuşları hız, shift+sol ve shift+sağ yön tuşları da perde değişimi için kullanılabilir..\n"
 #~ "\n"
 #~ "## İyileştirmeler\n"
 #~ "\n"
@@ -7467,7 +7798,7 @@ msgstr "Çıkış"
 #~ "\n"
 #~ "## FreeRadio artık freeAudio\n"
 #~ "\n"
-#~ "- Ayarlarınız, favorileriniz, podcast'leriniz, müzik kutusu kitaplığınız ve kayıt klasörünüz ilk açılışta otomatik olarak aktarılır.\n"
+#~ "- Ayarlarınız, favorileriniz, podcastleriniz, müzik kutusu kitaplığınız ve kayıt klasörünüz ilk açılışta otomatik olarak aktarılır.\n"
 #~ "- Girdi Hareketleri'nde atadığınız özel kısayolları yeniden atamanız gerekir.\n"
 #~ "- Çakışmaları önlemek için eski FreeRadio eklentisini kaldırın.\n"
 #~ "\n"

@@ -1,8 +1,9 @@
 """Compile upstream translations and add desktop-specific messages."""
 from pathlib import Path
+import re
 import polib
-import html
-from desktop.help_content import GUIDES
+from desktop.help_content import guide_html
+from desktop.version import VERSION
 
 ROOT = Path(__file__).resolve().parent
 TR = {
@@ -15,16 +16,14 @@ TR = {
     'Could not change volume. Please try again.': 'Ses düzeyi değiştirilemedi. Lütfen yeniden deneyin.',
 
     'Version %s is available. Use the update button to download it.': '%s sürümü hazır. Güncelleme düğmesinden indirebilirsiniz.',
-    'Download &update %s...': '%s &güncellemesini indir...',
     '&Play last media (F8)': '&Son dinleneni oynat (F8)',
     'Paused: %s': 'Duraklatıldı: %s',
     'Playback will restart after stopping.': 'Durdurma tamamlanınca yeniden oynatılacak.',
     'Playback will remain stopped.': 'Oynatma durdurulmuş olarak kalacak.',
-    '&Play / pause / resume': '&Oynat / duraklat / sürdür',
     '&Stop playback (F8)': 'Oynatmayı &durdur (F8)',
     '&Pause / resume playback': 'Oynatmayı d&uraklat / sürdür',
     'Playback stopped': 'Oynatma durduruldu',
-    'Current media: %s': 'Geçerli medya: %s',
+    'Current media: %s': 'Çalan: %s',
     'Stopping playback...': 'Oynatma durduruluyor...',
     'Could not stop playback. Please try again.': 'Oynatma durdurulamadı. Lütfen yeniden deneyin.',
     'Playback stopped. Recordings continue independently.': 'Oynatma durduruldu. Kayıtlar bağımsız olarak devam eder.',
@@ -48,7 +47,6 @@ TR = {
     'The installer could not be started. The verified download is kept in your profile updates folder.': 'Kurulum başlatılamadı. Doğrulanmış dosya profilinizdeki updates klasöründe saklanıyor.',
     'Start instant &recording of playing station': 'Dinlenen istasyonun anlık &kaydını başlat',
     'Stop instant &recording': 'Anlık &kaydı durdur',
-    'Open recordings &folder': 'Kayıt &klasörünü aç',
     'A recording operation is already in progress.': 'Bir kayıt işlemi zaten devam ediyor.',
     'Instant recording is available for live radio only. Use the download command for podcasts and audio books.':
         'Anlık kayıt yalnızca canlı radyo için kullanılabilir. Podcast ve sesli kitaplar için indirme komutunu kullanın.',
@@ -72,7 +70,6 @@ TR = {
         'Ayarlar kaydedilemedi. Profil klasörüne yazılabildiğini kontrol edin.',
     'A recording is in progress. Stop recording and exit?':
         'Kayıt devam ediyor. Kayıt durdurulup uygulama kapatılsın mı?',
-    'Profile &backup and restore': 'Profil &yedekleme ve geri yükleme',
     'Profile backup and restore': 'Profil yedekleme ve geri yükleme',
     'Choose a profile action.': 'Profil işlemini seçin.',
     'Create a backup': 'Yedek oluştur',
@@ -99,10 +96,7 @@ TR = {
     'This shortcut is assigned to another command.': 'Bu kısayol başka bir komuta atanmış.',
     'Settings': 'Ayarlar', 'Error': 'Hata',
     'Radio, podcasts, audio books and local music': 'Radyo, podcast, sesli kitap ve yerel müzik',
-    '&Open library': '&Kütüphaneyi aç', '&Settings': '&Ayarlar',
     '&Commands and shortcuts': 'Ko&mutlar ve kısayollar',
-    '&Notification history': '&Bildirim geçmişi', '&Language / Dil': '&Dil / Language',
-    'Check for &updates': '&Güncellemeleri denetle', '&Help': '&Yardım', 'E&xit': '&Çıkış',
     'Commands and shortcuts': 'Komutlar ve kısayollar', 'Commands': 'Komutlar',
     'Global shortcut (for example control+windows+r; empty disables):':
         'Genel kısayol (örneğin control+windows+r; boş bırakırsanız devre dışı kalır):',
@@ -168,7 +162,6 @@ TR.update({'Recording shortcut unavailable: %s': 'Kayıt kısayolu kullanılamı
 
 
 TR.update({
-    '&Continue listening': '&Dinlemeye devam et',
     'Continue listening': 'Dinlemeye devam et',
     '&Sleep timer': '&Uyku zamanlayıcısı',
     'Sleep timer': 'Uyku zamanlayıcısı',
@@ -237,6 +230,127 @@ TR.update({
 })
 
 
+# 2026.12: menu bar, feedback, notification area, settings pages.
+TR.update({
+    '&File': '&Dosya',
+    '&Playback': '&Oynatma',
+    '&Library': '&Kütüphane',
+    '&Tools': '&Araçlar',
+    '&Help': '&Yardım',
+    '&Open library': 'Kütüphaneyi &aç',
+    '&Continue listening': 'Dinlemeye &devam et',
+    '&Downloads and offline podcasts': '&İndirmeler ve çevrimdışı podcastler',
+    '&Listening history': 'Dinleme &geçmişi',
+    'Profile &backup and restore': '&Profil yedekleme ve geri yükleme',
+    'Hide to &notification area': '&Bildirim alanına gizle',
+    'Hide to notification area': 'Bildirim alanına gizle',
+    'E&xit': 'Çı&kış',
+    '&Stop playback': 'Oynatmayı &durdur',
+    'Play l&ast media': '&Son dinleneni oynat',
+    '&Play / pause / resume': '&Oynat / duraklat / sürdür',
+    'P&revious episode / chapter': 'Ö&nceki bölüm',
+    '&Next episode / chapter': 'Son&raki bölüm',
+    '&Decrease volume': 'Sesi a&zalt',
+    '&Increase volume': 'Sesi ar&tır',
+    '&Output device...': '&Çıkış aygıtı...',
+    'S&tart radio recording': 'Radyo &kaydını başlat',
+    'S&top radio recording': 'Radyo &kaydını durdur',
+    'Open recordings &folder': 'Kayıt k&lasörünü aç',
+    'Sleep ti&mer': '&Uyku zamanlayıcısı',
+    'Sleep ti&mer (active)': '&Uyku zamanlayıcısı (etkin)',
+    '&All stations': '&Tüm istasyonlar',
+    '&Favourites': '&Favoriler',
+    '&Podcasts': '&Podcastler',
+    'Audio &books': '&Sesli kitaplar',
+    '&Jukebox': '&Müzik kutusu',
+    '&Liked songs': '&Beğenilen şarkılar',
+    '&Scheduled recordings': 'P&lanlı kayıtlar',
+    '&Timers and alarms': '&Zamanlayıcılar ve alarmlar',
+    '&Settings...': '&Ayarlar...',
+    '&Commands and shortcuts...': '&Komutlar ve kısayollar...',
+    '&Language / Dil...': '&Dil / Language...',
+    '&Notification history': '&Bildirim geçmişi',
+    '&Keyboard shortcuts': '&Klavye kısayolları',
+    'Keyboard shortcuts': 'Klavye kısayolları',
+    "&What's new": 'Ye&nilikler',
+    "What's new": 'Yenilikler',
+    "What's new in version %s": '%s sürümündeki yenilikler',
+    'Send &feedback...': '&Geri bildirim gönder...',
+    'Send feedback': 'Geri bildirim gönder',
+    'Check for &updates': 'Gün&cellemeleri denetle',
+    'Download &update %s...': '%s gün&cellemesini indir...',
+    '&About freeAudio Desktop': 'freeAudio Desktop &hakkında',
+    'Help': 'Yardım',
+    'Check for updates': 'Güncellemeleri denetle',
+    '&Show freeAudio Desktop': 'freeAudio Desktop uygulamasını &göster',
+    '&Type of feedback': 'Geri bildirim &türü',
+    'Report a problem': 'Sorun bildirme',
+    'Suggest a feature': 'Öneri',
+    'Ask a question': 'Soru',
+    'Other': 'Diğer',
+    'S&ubject': '&Konu',
+    '&Message: what happened, and what did you expect?': '&İleti: ne oldu, ne olmasını bekliyordunuz?',
+    '&E-mail address for a reply (optional)': 'Yanıt için &e-posta adresi (isteğe bağlı)',
+    '&Include the technical details below': 'Aşağıdaki teknik &bilgileri ekle',
+    'Technical details': 'Teknik bilgiler',
+    'Send opens the completed form on GitHub; confirm it there. A GitHub account is needed and messages are public.': 'Gönder, doldurulmuş formu GitHub’da açar; gönderimi orada onaylayın. GitHub hesabı gerekir ve iletiler herkese açıktır.',
+    'Your message is sent directly to the developer.': 'İletiniz doğrudan geliştiriciye gönderilir.',
+    '&Send': '&Gönder',
+    'Send by e-&mail': 'E-&postayla gönder',
+    'C&opy message': 'İletiyi k&opyala',
+    'Message copied.': 'İleti kopyalandı.',
+    'Write a subject first.': 'Önce konuyu yazın.',
+    'Write your message first.': 'Önce iletinizi yazın.',
+    'The clipboard is in use. Please try again.': 'Pano kullanımda. Lütfen yeniden deneyin.',
+    'The browser could not be opened. Use Copy message instead.': 'Tarayıcı açılamadı. Bunun yerine İletiyi kopyala düğmesini kullanın.',
+    'The completed form opened in your browser. Confirm it there.': 'Doldurulmuş form tarayıcınızda açıldı. Gönderimi orada onaylayın.',
+    'The form opened in your browser. Your message is long, so it was copied; paste it into the description.': 'Form tarayıcınızda açıldı. İletiniz uzun olduğu için panoya kopyalandı; açıklama alanına yapıştırın.',
+    'No e-mail program could be opened. Use Copy message instead.': 'E-posta programı açılamadı. Bunun yerine İletiyi kopyala düğmesini kullanın.',
+    'Sending feedback...': 'Geri bildirim gönderiliyor...',
+    'Feedback could not be sent. Your text is kept; check the connection and try again.': 'Geri bildirim gönderilemedi. Metniniz duruyor; bağlantıyı denetleyip yeniden deneyin.',
+    'Feedback sent. Thank you.': 'Geri bildirim gönderildi. Teşekkürler.',
+    'No notifications yet.': 'Henüz bildirim yok.',
+    'freeAudio Desktop is in the notification area and keeps working.': 'freeAudio Desktop bildirim alanında çalışmayı sürdürüyor.',
+    'Open the library with %s.': 'Kütüphaneyi %s ile açabilirsiniz.',
+    'freeAudio Desktop on GitHub': 'GitHub’da freeAudio Desktop',
+    'Choose the application language.': 'Uygulama dilini seçin.',
+    'The new language is used after a restart. Restart freeAudio Desktop now?': 'Yeni dil, uygulama yeniden başlatılınca kullanılır. freeAudio Desktop şimdi yeniden başlatılsın mı?',
+    'The help page could not be opened.': 'Yardım sayfası açılamadı.',
+    'Playback speed cannot be changed because an audio component is missing. Reinstall the application.': 'Bir ses bileşeni eksik olduğu için çalma hızı değiştirilemiyor. Uygulamayı yeniden kurun.',
+    'Pitch cannot be changed because an audio component is missing. Reinstall the application.': 'Bir ses bileşeni eksik olduğu için perde değiştirilemiyor. Uygulamayı yeniden kurun.',
+    'ffmpeg.exe not found. Download ffmpeg from https://ffmpeg.org/download.html and select ffmpeg.exe on the Recording page of Settings.': 'ffmpeg.exe bulunamadı. FFmpeg’i https://ffmpeg.org/download.html adresinden indirin ve Ayarlar’ın Kayıt sayfasında ffmpeg.exe dosyasını seçin.',
+    'Podcasts and audio books cannot be recorded. Use the download command in the episode or book menu instead.': 'Podcast ve sesli kitaplar kaydedilemez. Bunun yerine bölüm veya kitap menüsündeki indirme komutunu kullanın.',
+    'Audio &output device:': 'Ses çı&kış aygıtı:',
+    'Audio &device detection:': 'Ses ay&gıtı algılama:',
+    'Reliable: check devices every time': 'Güvenilir: aygıtları her seferinde denetle',
+    'Fast: use the known device list': 'Hızlı: bilinen aygıt listesini kullan',
+    '&Volume (0-200):': '&Ses düzeyi (0-200):',
+    'Audio effects': 'Ses efektleri',
+    '&Transition between stations:': 'İstasyonlar arası &geçiş:',
+    '&Announce track changes automatically': 'Parça değişikliklerini &otomatik bildir',
+    'When the global play/pause shortcut is pressed while nothing is playing:': 'Hiçbir şey çalmıyorken genel oynat/duraklat kısayoluna basılınca:',
+    'When the global play/pause shortcut is pressed twice:': 'Genel oynat/duraklat kısayoluna iki kez basılınca:',
+    'When the global play/pause shortcut is pressed three times:': 'Genel oynat/duraklat kısayoluna üç kez basılınca:',
+    'Open settings': 'Ayarları aç',
+    'Music recognition and MP3 conversion': 'Müzik tanıma ve MP3 dönüştürme',
+    '&FFmpeg program (ffmpeg.exe, optional):': '&FFmpeg programı (ffmpeg.exe, isteğe bağlı):',
+    'Skip the &internet connection check before playing': 'Çalmadan önceki &internet denetimini atla',
+    'General': 'Genel',
+    '&Enable time-shift buffer (rewind live radio, no effect on podcasts and audio books)': 'Zaman kaydırma &tamponunu etkinleştir (canlı radyoda geri sarma; podcast ve sesli kitapları etkilemez)',
+    'Left': 'Sol',
+    'Right': 'Sağ',
+    'Up': 'Yukarı',
+    'Down': 'Aşağı',
+    'Space': 'Boşluk',
+    'Playback and sound': 'Çalma ve ses',
+    'Library': 'Kütüphane',
+    'Time-shift is unavailable because the audio engine could not be started.': 'Ses motoru başlatılamadığı için zaman kaydırma kullanılamıyor.',
+    'Bit depth': 'Bit derinliği',
+    'Increase podcast, audio book and jukebox playback speed': 'Podcast, sesli kitap ve müzik kutusu oynatma hızını artır',
+    'Decrease podcast, audio book and jukebox playback speed': 'Podcast, sesli kitap ve müzik kutusu oynatma hızını düşür',
+})
+
+
 def prepare():
     import shutil
     import wx
@@ -253,25 +367,18 @@ def prepare():
         else:
             entry.msgstr = translated
         entry.flags = [flag for flag in entry.flags if flag != 'fuzzy']
+    for entry in catalog:
+        # Doubled spaces in inherited translations; indentation is deliberate.
+        if '  ' not in entry.msgid and not entry.msgid_plural:
+            entry.msgstr = re.sub(r'(?<=\S)  +(?=\S)', ' ', entry.msgstr)
+        # A common noun takes its suffix without an apostrophe.
+        entry.msgstr = re.sub(r"([Pp]odcast)['’](?=\w)", r'\1', entry.msgstr)
     catalog.save(str(source))
     catalog.save_as_mofile(str(source.with_suffix('.mo')))
     for language, destination in [('tr', ROOT / 'docs/tr/desktop.html'),
                                   ('en', ROOT / 'docs/desktop.html')]:
-        sections = GUIDES[language]
-        contents = ''.join('<section><h2 id="s' + str(index) + '">' + html.escape(title) +
-                           '</h2><p>' + html.escape(body) + '</p></section>'
-                           for index, (title, body) in enumerate(sections))
-        navigation = '<nav aria-label="Contents"><ul>' + ''.join(
-            '<li><a href="#s' + str(index) + '">' + html.escape(title) + '</a></li>'
-            for index, (title, body) in enumerate(sections)) + '</ul></nav>'
-        document = ('<!doctype html><html lang="' + language + '"><meta charset="utf-8">'
-                    '<title>freeAudio Desktop — Help / Yardım</title>'
-                    '<meta name="viewport" content="width=device-width,initial-scale=1">'
-                    '<style>body{font:1.1rem/1.6 system-ui;max-width:75ch;margin:2rem auto;padding:1rem}'
-                    ':focus-visible{outline:3px solid currentColor}section{margin-block:2rem}</style>'
-                    '<body><main><h1>freeAudio Desktop</h1>' + navigation + contents + '</main></body></html>')
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(document, encoding='utf-8')
+        destination.write_text(guide_html(language, VERSION), encoding='utf-8')
 
 
 if __name__ == '__main__':

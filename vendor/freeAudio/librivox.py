@@ -86,7 +86,7 @@ ARCHIVE_DETAILS_BASE = "https://archive.org/details/"
 # Books search field - see looks_like_book_url()/get_book_by_url().
 ARCHIVE_DETAILS_URL_RE = re.compile(
 	r"^https?://(?:www\.)?archive\.org/details/([A-Za-z0-9._-]+)", re.IGNORECASE)
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 # Same rationale as the equivalent constants in podcast.py: a hard cap on
 # how much of any single API/RSS response is read, plus an extension
 # allowlist for downloaded chapter files.

@@ -132,7 +132,7 @@ def _read_icy_title(url):
 	try:
 		req = urllib.request.Request(
 			url,
-			headers={"User-Agent": "freeAudio-NVDA/1.0", "Icy-MetaData": "1"},
+			headers={"User-Agent": "freeAudio-Desktop/1.0", "Icy-MetaData": "1"},
 		)
 		with urllib.request.urlopen(req, timeout=_ICY_TIMEOUT) as resp:
 			metaint_str = resp.headers.get("icy-metaint", "")
@@ -174,7 +174,7 @@ def _resolve_playlist_url(url, timeout=8, _hops=3):
 		import urllib.request as _req
 		req = _req.Request(
 			url,
-			headers={"User-Agent": "freeAudio-NVDA/1.0",
+			headers={"User-Agent": "freeAudio-Desktop/1.0",
 					 "Icy-MetaData": "1"},
 		)
 		with _req.urlopen(req, timeout=timeout) as resp:

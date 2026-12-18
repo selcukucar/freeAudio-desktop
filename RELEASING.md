@@ -2,9 +2,9 @@
 
 New installations default to administrative/all-users mode using {autopf}. Inno Setup's native override dialog offers current-user installation. Existing mode/directory reuse supports older Popen updaters that do not pass scope flags. New installed applications read install-mode.ini and pass /ALLUSERS or /CURRENTUSER explicitly. Portable profiles remain unchanged.
 
-The setup loader must retain an asInvoker manifest so it can select a mode before Windows elevation. No installer code writes or deletes Roaming profile data. Opposite-scope installations for the current account are blocked rather than automatically uninstalled or duplicated. Scope changes require uninstall/reinstall; users retain their profiles.
+The setup loader must retain an asInvoker manifest so it can select a mode before Windows elevation. Setup never writes Roaming profile data. Uninstalling deletes `%APPDATA%\freeAudioDesktop` and the application's temporary files, in every Windows profile for an all-users installation, after one confirmation that says so. Recordings and downloads are never touched. Do not add AppMutex: silent in-app updates would wait for themselves. Opposite-scope installations for the current account are blocked rather than automatically uninstalled or duplicated. Scope changes require uninstall/reinstall; the conflict message tells users to back up their profile first.
 
-Windows CI verifies legacy 1.2.0 per-user upgrade without a scope flag, explicit current-user upgrade, both cross-scope blocks, fresh default Program Files installation, machine-scope upgrade, both uninstall operations and preserved Roaming data. These checks run only on disposable GitHub runners and refuse an unexpected existing installation. The normal desktop smoke check skips audio output on CI; actual audio is tested locally.
+Windows CI verifies legacy 1.2.0 per-user upgrade without a scope flag, explicit current-user upgrade, both cross-scope blocks, fresh default Program Files installation, machine-scope upgrade, and that both uninstall operations remove the profile and temporary files but keep a recording. These checks run only on disposable GitHub runners and refuse an unexpected existing installation. The normal desktop smoke check skips audio output on CI; actual audio is tested locally.
 
 ---
 
@@ -29,8 +29,10 @@ The configured target is `selcukucar/freeAudio-desktop`. Remote publication stat
 5. Build with Python 3.14 x64 and Inno Setup using the command in README.md. Run `tools/verify_release.py` against the output directory.
 6. Test both language profiles and the upgrade from the preceding installer. Confirm that favourites, credentials and media positions survive. Portable users retain their own `data` directory.
 7. If a code-signing certificate is available, sign the application EXE before packaging and the installer after compilation; regenerate checksums after signing. This source includes no certificate, key or publisher identity.
-8. Push a matching version tag only when ready to build. The prepared GitHub workflow runs tests, builds packages, verifies checksums and creates a **draft** release. It does not publish it automatically. Remote CI results must be checked before publication.
-9. Review and publish the draft manually. Alpha/beta/RC tags are marked as prereleases. The desktop update checker currently follows the latest stable release, excluding drafts and prereleases.
+8. Push the work to a branch and start the workflow there with `workflow_dispatch`. It runs every check and builds the packages without publishing. Try the resulting setup program.
+9. Merge to `main` only when the version is ready: **a push to `main`, or a version tag, publishes the release immediately** if that version does not exist yet. The update checker follows the latest stable release, excluding drafts and prereleases.
+
+Versions are `YEAR.MONTH`, for example 2026.12; a correction in the same month is 2026.12.1. Publish one release when a set of changes is complete rather than one per change.
 
 `workflow_dispatch` builds packages without creating a release. The current workflow expects Inno Setup on the Windows runner. Audio output tests are explicitly skipped on a headless hosted runner; those checks must pass on a real Windows audio device before a public release.
 

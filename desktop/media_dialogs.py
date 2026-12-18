@@ -3,6 +3,7 @@ import os
 from pathlib import Path
 from datetime import datetime
 import wx
+from .accessibility import unique_mnemonics
 
 
 STATES = {'queued': 'Queued', 'downloading': 'Downloading', 'completed': 'Downloaded',
@@ -65,6 +66,7 @@ class DownloadsDialog(wx.Dialog):
         outer.Add(close, 0, wx.ALIGN_RIGHT | wx.ALL, 12)
         self.SetSizer(outer)
         self.SetMinSize((600, 480))
+        unique_mnemonics(self, dynamic={self.buttons['listened']: [_('Mark as &listened'), _('Mark as &unlistened')]})
         self.rows = []
         self.list.Bind(wx.EVT_LISTBOX, lambda event: self.refresh_details())
         self.list.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.action('play'))
@@ -221,6 +223,7 @@ class HistoryDialog(wx.Dialog):
             row.Add(button, 0, wx.ALL, 8)
         outer.Add(row, 0, wx.ALL, 4)
         self.SetSizer(outer)
+        unique_mnemonics(self)
         self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
         self.SetEscapeId(wx.ID_CLOSE)
         self.Bind(wx.EVT_CLOSE, self.on_close)

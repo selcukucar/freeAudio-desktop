@@ -17,7 +17,7 @@ class StartupUpdateTests(unittest.TestCase):
             _closing=False, _update_check_running=False, _update_manual_requested=False,
             _startup_update_timer=None, _available_update=None, _announced_update=None,
             settings={'desktop': {'update_repository': 'owner/app'}, 'freeAudio': {'auto_check_updates': True}},
-            notifications=Mock(), _update_status=Mock(), _updates_button=Mock(),
+            notifications=Mock(), _update_status=Mock(), _updates_button=Mock(), _stop_button=Mock(),
             translate=lambda message: message, offer_update=Mock(), plugin=Mock())
         for name in ('check_updates', 'schedule_startup_update', 'show_update_notice',
                      'clear_update_notice', 'open_update_options'):

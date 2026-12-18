@@ -32,7 +32,7 @@ _ = _tr
 del _tr
 log = logging.getLogger(__name__)
 
-USER_AGENT		= "freeAudio-NVDA/1.0 ( https://github.com/freeAudio-nvda )"
+USER_AGENT		= "freeAudio-Desktop/1.0 ( https://github.com/selcukucar/freeAudio-desktop )"
 _SAMPLE_DURATION  = 12		  # saniye
 _FFMPEG_TIMEOUT   = 30
 _HTTP_TIMEOUT	 = 10
@@ -879,8 +879,8 @@ def recognize(stream_url, ffmpeg_path, _unused_api_key="", local_file=None):
 				# Translators: Shown when the recognizer can't find ffmpeg.exe, which it needs to convert the captured audio before fingerprinting; includes the download URL and where to place the file.
 				error_msg=(_(
 					"ffmpeg.exe not found. Download ffmpeg from "
-					"https://ffmpeg.org/download.html and place ffmpeg.exe "
-					"in the freeAudio addon folder, or set the path in settings."
+					"https://ffmpeg.org/download.html and select ffmpeg.exe "
+					"on the Recording page of Settings."
 				)),
 			)
 

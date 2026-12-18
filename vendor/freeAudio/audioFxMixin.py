@@ -85,7 +85,7 @@ class AudioFxMixin:
 			return
 		if reason == "bass_fx_unavailable":
 			# Translators: Spoken when playback-rate change fails because the optional bass_fx library used for time-stretching isn't installed.
-			_notify(_("Playback speed control needs the bass_fx add-on library — see the freeAudio docs."))
+			_notify(_("Playback speed cannot be changed because an audio component is missing. Reinstall the application."))
 		elif reason in ("not_tempo_stream", "wrong_backend"):
 			# Translators: Spoken when the user tries to change playback rate while playing a live radio station rather than a podcast/audiobook.
 			_notify(_("Playback speed control is only available for podcasts."))

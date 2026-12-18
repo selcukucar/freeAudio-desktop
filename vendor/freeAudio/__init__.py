@@ -148,11 +148,7 @@ def _sapi5_speak(msg):
 	"""Speak *msg* using the selected SAPI5 voice on a background thread.
 
 	Respects the mute-notifications setting — does nothing when muted.
-	Tries two methods in order:
-	1. win32com.client — synchronous speak (flag=0) so the SpVoice object stays
-	   alive until speech finishes.  CoInitialize is called explicitly because
-	   NVDA addon threads may not have a COM apartment set up.
-	2. PowerShell fallback — works even without win32com (uses default voice).
+	Speaks synchronously through COM; PowerShell is the fallback.
 	"""
 	if _notifications_muted():
 		return
@@ -161,42 +157,22 @@ def _sapi5_speak(msg):
 		import config as _config
 		voice_name = _config.conf["freeAudio"].get("sapi5_voice_name", "")
 
-		# --- Method 1: comtypes (bundled with NVDA, preferred) ---
-		try:
-			import comtypes.client
-			spk = comtypes.client.CreateObject("SAPI.SpVoice")
+		def speak(voice):
 			if voice_name:
-				voices = spk.GetVoices()
+				voices = voice.GetVoices()
 				for i in range(voices.Count):
-					v = voices.Item(i)
-					if v.GetDescription() == voice_name:
-						spk.Voice = v
+					candidate = voices.Item(i)
+					if candidate.GetDescription() == voice_name:
+						voice.Voice = candidate
 						break
-			spk.Speak(msg, 0)  # 0 = SVSFlagDefault (synchronous)
-			return
-		except Exception as e:
-			log.warning("freeAudio: comtypes SAPI5 speak failed: %s", e)
-
-		# --- Method 2: win32com ---
+			voice.Speak(msg, 0)  # synchronous
 		try:
-			import pythoncom
-			import win32com.client
-			pythoncom.CoInitialize()
-			try:
-				spk = win32com.client.Dispatch("SAPI.SpVoice")
-				if voice_name:
-					for v in spk.GetVoices():
-						if v.GetDescription() == voice_name:
-							spk.Voice = v
-							break
-				spk.Speak(msg, 0)
-			finally:
-				pythoncom.CoUninitialize()
+			_with_sapi5_voice(speak)
 			return
 		except Exception as e:
-			log.warning("freeAudio: win32com SAPI5 speak failed: %s", e)
+			log.warning("freeAudio: Windows voice failed: %s", e)
 
-		# --- Method 3: PowerShell fallback (default voice only) ---
+		# --- PowerShell fallback (default voice only) ---
 		#
 		# SECURITY: this block used to interpolate both the spoken text and
 		# the voice name straight into a double-quoted PowerShell string,
@@ -242,39 +218,47 @@ def _sapi5_speak(msg):
 	_threading.Thread(target=_speak, daemon=True).start()
 
 
-def _list_sapi5_voices():
-	"""Return a list of available SAPI5 voice description strings.
+def _shortcut_text(command):
+	"""The user's current key combination for *command*, or '' if it has none."""
+	import globalPluginHandler as _handler
+	for plugin in _handler.runningPlugins:
+		describe = getattr(plugin, "_desktop_shortcut_text", None)
+		if describe:
+			return describe(command)
+	return ""
 
-	Uses comtypes (bundled with NVDA) instead of win32com.
-	Returns an empty list if SAPI is unavailable or broken.
+
+def _with_sapi5_voice(action):
+	"""Run *action* with a SAPI voice inside a correctly initialised apartment.
+
+	Late binding needs no generated comtypes wrapper, which a packaged
+	application does not contain. Every COM reference is released before the
+	apartment closes; leaving that to interpreter shutdown corrupted the heap.
 	"""
+	import gc
+	import comtypes
+	from comtypes.client import CreateObject
+	comtypes.CoInitialize()
 	try:
-		import comtypes.client
-		import comtypes.gen.SpeechLib as SpeechLib
-		spk = comtypes.client.CreateObject("SAPI.SpVoice")
-		voices = spk.GetVoices()
-		result = []
-		for i in range(voices.Count):
-			try:
-				result.append(voices.Item(i).GetDescription())
-			except Exception:
-				pass
-		log.info("freeAudio: found %d SAPI5 voices: %s", len(result), result)
-		return result
-	except Exception as e:
-		log.warning("freeAudio: _list_sapi5_voices failed: %s", e)
+		voice = CreateObject("SAPI.SpVoice", dynamic=True)
+		try:
+			return action(voice)
+		finally:
+			del voice
+			gc.collect()
+	finally:
+		comtypes.CoUninitialize()
 
-	# Fallback: comtypes without pre-generated SpeechLib
+
+def _list_sapi5_voices():
+	"""Return the installed SAPI5 voice descriptions, or [] if SAPI is broken."""
+	def read(voice):
+		voices = voice.GetVoices()
+		return [str(voices.Item(i).GetDescription()) for i in range(voices.Count)]
 	try:
-		import comtypes.client
-		spk = comtypes.client.CreateObject("SAPI.SpVoice")
-		# GetVoices returns an ISpeechObjectTokens collection
-		voices = spk.GetVoices()
-		result = [voices.Item(i).GetDescription() for i in range(voices.Count)]
-		log.info("freeAudio: SAPI5 voices (fallback): %s", result)
-		return result
+		return _with_sapi5_voice(read)
 	except Exception as e:
-		log.warning("freeAudio: _list_sapi5_voices fallback failed: %s", e)
+		log.warning("freeAudio: Windows voices could not be listed: %s", e)
 		return []
 
 

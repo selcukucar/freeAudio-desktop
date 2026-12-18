@@ -40,7 +40,7 @@ RADIO_BROWSER_MIRRORS = [
 	"https://nl1.api.radio-browser.info/json",
 	"https://at1.api.radio-browser.info/json",
 ]  # fallback list — used only when DNS discovery fails
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 REQUEST_TIMEOUT = 10
 COUNTRY_STATION_LIMIT = 1000
 SEARCH_LIMIT = 1000

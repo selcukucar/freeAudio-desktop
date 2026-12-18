@@ -158,7 +158,7 @@ class RecordingMixin:
 
 		if is_podcast_or_audiobook:
 			# Translators: Spoken when double-pressing Ctrl+Win+E (song-capture) on a podcast/audiobook episode, which can't be recorded this way; points to the Ctrl+Win+V download command instead.
-			wx.CallAfter(ui.message, _("Podcast or audiobook cannot be recorded. To download the episode or book, press Ctrl+Win+V."))
+			wx.CallAfter(ui.message, _("Podcasts and audio books cannot be recorded. Use the download command in the episode or book menu instead."))
 			return
 
 		# Jukebox tracks are local files already on disk - there is

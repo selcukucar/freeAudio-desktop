@@ -39,6 +39,9 @@ class DesktopFrame(wx.Frame):
         self._closing = False
         self._downloads_window = self._listening_window = None
         self._continue_window = self._sleep_window = None
+        self._feedback_window = self._tray = None
+        self._restart = False
+        plugin._desktop_shortcut_text = self.shortcut_text
         from desktop.sleep_timer import SleepTimer
         self.sleep_timer = SleepTimer()
         self._power_pending_since = None
@@ -79,7 +82,7 @@ class DesktopFrame(wx.Frame):
         self._resume_after_stop = False
         _ = translate
         self.SetTitle('freeAudio Desktop ' + VERSION)
-        self.SetSize((700, 440))
+        self.set_icon()
         local_actions = {
             'windowPrevious': (_('Previous episode / chapter'), 'control+shift+leftArrow', lambda: self.navigate_media(-1)),
             'windowNext': (_('Next episode / chapter'), 'control+shift+rightArrow', lambda: self.navigate_media(1)),
@@ -96,6 +99,9 @@ class DesktopFrame(wx.Frame):
             'windowBackup': (_('Profile backup and restore'), 'control+shift+b', lambda: self.backup_profile(None)),
             'windowHelp': (_('Help'), 'control+shift+f1', lambda: self.help(None)),
             'windowAbout': (_('About freeAudio Desktop'), 'control+shift+f2', lambda: self.about(None)),
+            'windowFeedback': (_('Send feedback'), 'control+shift+f', self.show_feedback),
+            'windowKeys': (_('Keyboard shortcuts'), 'control+shift+f3', self.show_shortcut_list),
+            'windowTray': (_('Hide to notification area'), 'control+shift+m', self.hide_to_tray),
             'windowExit': (_('Exit'), 'control+shift+q', self.Close),
         }
         self.shortcuts = Shortcuts(self, plugin, settings, notifications.message, local_actions)
@@ -107,9 +113,8 @@ class DesktopFrame(wx.Frame):
         self._volume_control = view.volume
         self._syncing_volume = False
         browser, pause = view.browser, view.pause
-        settings_button, commands = view.settings, view.commands
-        messages, language, updates = view.messages, view.language, view.updates
-        help_button, backup_button, exit_button = view.help, view.backup, view.exit
+        from desktop.menu import MainMenu
+        self._menu = MainMenu(self)
         self._navigation_request = None
         plugin._desktop_navigate = self.navigate_media
         view.previous.Bind(wx.EVT_BUTTON, lambda event: self.navigate_media(-1))
@@ -123,19 +128,15 @@ class DesktopFrame(wx.Frame):
         self._stop_button.Bind(wx.EVT_BUTTON, lambda event: self.toggle_playback())
         pause.Bind(wx.EVT_BUTTON, lambda event: self.pause_playback())
         browser.Bind(wx.EVT_BUTTON, lambda event: plugin._open_dialog())
-        settings_button.Bind(wx.EVT_BUTTON, lambda event: self._popupSettingsDialog())
-        commands.Bind(wx.EVT_BUTTON, lambda event: self.shortcuts.show(self, _))
-        messages.Bind(wx.EVT_BUTTON, self.history)
-        language.Bind(wx.EVT_BUTTON, self.change_language)
-        updates.Bind(wx.EVT_BUTTON, lambda event: self.open_update_options())
-        help_button.Bind(wx.EVT_BUTTON, self.help)
-        backup_button.Bind(wx.EVT_BUTTON, self.backup_profile)
+        view.updates.Bind(wx.EVT_BUTTON, lambda event: self.open_update_options())
         view.continue_listening.Bind(wx.EVT_BUTTON, self.show_continue)
-        view.sleep.Bind(wx.EVT_BUTTON, self.show_sleep)
-        view.downloads.Bind(wx.EVT_BUTTON, self.show_downloads)
-        view.listening.Bind(wx.EVT_BUTTON, self.show_listening_history)
-        view.about.Bind(wx.EVT_BUTTON, self.about)
-        exit_button.Bind(wx.EVT_BUTTON, lambda event: self.Close())
+        from desktop.accessibility import unique_mnemonics
+        _labels = lambda *names: [_(name) for name in names]
+        menu_letters = ''.join(label[label.index('&') + 1].upper() for label in
+                               (self._menu.bar.GetMenuLabel(i) for i in range(self._menu.bar.GetMenuCount())) if '&' in label)
+        unique_mnemonics(view.panel, reserved=menu_letters, dynamic={
+            view.stop: _labels('&Stop playback (F8)', '&Play last media (F8)'),
+            view.record: [], view.updates: []})
         self.Bind(wx.EVT_CLOSE, self.exit)
         if settings['freeAudio'].get('resume_on_start') and settings['freeAudio'].get('last_station_url'):
             self._stop_button.SetFocus()
@@ -160,12 +161,16 @@ class DesktopFrame(wx.Frame):
         elif event.GetKeyCode() == wx.WXK_F8 and not event.HasAnyModifiers():
             if not event.IsAutoRepeat():
                 self.toggle_playback()
+        elif event.GetKeyCode() == wx.WXK_F1 and not event.HasAnyModifiers():
+            self.help(None)
         else:
             event.Skip()
 
     def refresh_playback_status(self, event=None):
         if self._closing:
             return
+        if getattr(self, '_activation_request', None) is not None:
+            self.check_activation()
         if hasattr(self, "sleep_timer"):
             self.sleep_tick()
         player = self.plugin._player
@@ -201,24 +206,32 @@ class DesktopFrame(wx.Frame):
         for button in (self._stop_button, getattr(getattr(self.plugin, '_dialog', None), '_stop_btn', None)):
             if button and button.GetLabel() != button_label:
                 button.SetLabel(button_label)
+        if getattr(self, '_menu', None) is not None:
+            self._menu.set_label('stop', self.translate('&Stop playback' if stopping else 'Play l&ast media'))
 
     def refresh_local_shortcut_labels(self):
-        controls = ('previous','following','browser','continue_listening','sleep','downloads','listening',
-                    'settings','commands','messages','language','updates','backup','help','about','exit')
+        from desktop.menu import key_text
         active = set(self.shortcuts.local_registered.values())
         changed = False
-        for name, control in zip(self.shortcuts.local_actions, controls):
-            button = getattr(self._main_view, control)
+        for name, button in (('windowPrevious', self._main_view.previous), ('windowNext', self._main_view.following),
+                             ('windowLibrary', self._main_view.browser),
+                             ('windowContinue', self._main_view.continue_listening)):
             label = button.GetLabel()
-            old = getattr(button,'_shortcut_suffix','')
+            old = getattr(button, '_shortcut_suffix', '')
             if old and label.endswith(old): label = label[:-len(old)]
-            key = self.shortcuts.effective.get(name,'') if name in active else ''
-            suffix = ' (' + '+'.join({'control':'Ctrl','shift':'Shift','alt':'Alt',
-                         'leftarrow':'Left','rightarrow':'Right'}.get(x.lower(),x.upper()) for x in key.split('+')) + ')' if key else ''
+            key = key_text(self.shortcuts.effective.get(name, ''), self.translate) if name in active else ''
+            suffix = ' (' + key + ')' if key else ''
             button._shortcut_suffix = suffix
             if button.GetLabel() != label + suffix:
                 button.SetLabel(label + suffix); changed = True
+        self._menu.refresh()
         if changed: self._main_view.relayout()
+
+    def shortcut_text(self, command):
+        """The key that currently works for a command, or an empty string."""
+        from desktop.menu import key_text
+        active = {item[0] for item in self.shortcuts.registered.values()} | set(self.shortcuts.local_registered.values())
+        return key_text(self.shortcuts.effective.get(command, ''), self.translate) if command in active else ''
 
     def refresh_main_media_controls(self):
         view = self._main_view
@@ -226,12 +239,13 @@ class DesktopFrame(wx.Frame):
         active = bool(recorder and recorder.is_recording())
         busy = bool(getattr(self.plugin, '_instant_record_busy', False))
         key = self.shortcuts.effective.get('toggleRecord', '')
-        key_label = '+'.join({'control':'Ctrl','alt':'Alt','shift':'Shift'}.get(part,part.upper()) for part in key.split('+'))
+        from desktop.menu import key_text
+        key_label = key_text(key, self.translate)
         unavailable = any(item.startswith('toggleRecord:') for item in self.shortcuts.failures)
         label = self.translate('Stop radio recording' if active else 'Start radio recording')
         if key and not unavailable: label += ' (' + key_label + ')'
         if view.record.GetLabel() != label: view.record.SetLabel(label)
-        view.record.Enable(True)
+        self._menu.set_label('record', self.translate('S&top radio recording' if active else 'S&tart radio recording'))
         hint = self.translate('Recording continues independently of playback.') if active else self.translate('Record the playing radio. Select a live station first.')
         hint += ' ' + (self.translate('Recording shortcut unavailable: %s' if unavailable else 'Recording shortcut: %s') % key_label if key else self.translate('No global recording shortcut is assigned.'))
         if getattr(self, '_recording_hint_text', None) != hint:
@@ -404,7 +418,7 @@ class DesktopFrame(wx.Frame):
         with wx.Dialog(self, title=_('Notification history'), size=(700, 450),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER) as dialog:
             outer = wx.BoxSizer(wx.VERTICAL)
-            text = wx.TextCtrl(dialog, value='\n'.join(self.notifications.history),
+            text = wx.TextCtrl(dialog, value=self.notifications.log_text() or _('No notifications yet.'),
                                style=wx.TE_MULTILINE | wx.TE_READONLY)
             text.SetName(_('Notifications'))
             outer.Add(text, 1, wx.EXPAND | wx.ALL, 10)
@@ -523,10 +537,8 @@ class DesktopFrame(wx.Frame):
                     except Exception as exc: error = str(exc)
                     wx.CallAfter(self.shutdown_result,error)
                 threading.Thread(target=work,daemon=True,name='desktop-power-request').start()
-        if getattr(self, '_main_view', None):
-            label = self.translate('Sleep timer (active)' if timer.mode or self._power_pending_since else '&Sleep timer')
-            label += getattr(self._main_view.sleep,'_shortcut_suffix','')
-            if self._main_view.sleep.GetLabel() != label: self._main_view.sleep.SetLabel(label)
+        if getattr(self, '_menu', None) is not None:
+            self._menu.set_label('sleep', self.translate('Sleep ti&mer (active)' if timer.mode or self._power_pending_since else 'Sleep ti&mer'))
 
     def shutdown_result(self, error):
         if not self or self._closing: return
@@ -595,40 +607,124 @@ class DesktopFrame(wx.Frame):
             self._playback_gate.cancel()
             self.notifications.message(self.translate('Saved media could not be opened. Check your account and library.'))
 
-    def about(self, event=None):
-        import wx.adv
-        from desktop.credits import credits_text, ORIGINAL_URL
+    def set_icon(self):
+        path = ROOT / 'assets' / 'freeAudio.ico'
+        self._icon = None
+        if path.is_file():
+            self.SetIcons(wx.IconBundle(str(path), wx.BITMAP_TYPE_ICO))
+            self._icon = wx.Icon(str(path), wx.BITMAP_TYPE_ICO, 32, 32)
+
+    def hide_to_tray(self):
+        """Playback, recordings, downloads and global shortcuts keep working."""
+        if self._closing or self._icon is None:
+            return
+        if self._tray is None:
+            from desktop.tray import TrayIcon
+            self._tray = TrayIcon(self, self._icon)
+        self.Hide()
+        key = self.shortcut_text('openDialog')
+        self.notifications.message(self.translate('freeAudio Desktop is in the notification area and keeps working.') +
+                                   (' ' + self.translate('Open the library with %s.') % key if key else ''))
+
+    def show_from_tray(self):
+        if self._closing:
+            return
+        if self._tray is not None:
+            self._tray.Destroy()
+            self._tray = None
+        self.Show()
+        if self.IsIconized():
+            self.Iconize(False)
+        self.Raise()
+        self._stop_button.SetFocus()
+
+    def check_activation(self):
+        """A second start of the application asks this one to come forward."""
+        if self._activation_request.exists():
+            try:
+                self._activation_request.unlink()
+            except OSError:
+                return
+            self.show_from_tray()
+
+    def text_window(self, title, name, value, link=None):
         _ = self.translate
-        with wx.Dialog(self, title=_('About freeAudio Desktop'), size=(680, 430),
+        with wx.Dialog(self, title=title, size=(720, 540),
                        style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER) as dialog:
             outer = wx.BoxSizer(wx.VERTICAL)
-            outer.Add(wx.StaticText(dialog, label=_('Credits and license')), 0, wx.ALL, 12)
-            text = wx.TextCtrl(dialog, value='freeAudio Desktop ' + VERSION + '\n\n' + credits_text(self.settings['desktop'].get('language', 'tr')),
-                               style=wx.TE_MULTILINE | wx.TE_READONLY)
-            text.SetName(_('Credits and license'))
+            outer.Add(wx.StaticText(dialog, label=name), 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
+            text = wx.TextCtrl(dialog, value=value, style=wx.TE_MULTILINE | wx.TE_READONLY)
+            text.SetName(name)
             outer.Add(text, 1, wx.EXPAND | wx.ALL, 12)
-            link = wx.adv.HyperlinkCtrl(dialog, label=_('Original freeAudio NVDA add-on'), url=ORIGINAL_URL)
-            outer.Add(link, 0, wx.ALL, 12)
-            outer.Add(dialog.CreateButtonSizer(wx.CLOSE), 0, wx.ALL | wx.ALIGN_RIGHT, 12)
-            dialog.FindWindowById(wx.ID_CLOSE).SetLabel(_('&Close'))
+            for label, url in link or ():
+                from wx.adv import HyperlinkCtrl
+                outer.Add(HyperlinkCtrl(dialog, label=label, url=url), 0, wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
+            close = wx.Button(dialog, wx.ID_CLOSE, _('&Close'))
+            close.Bind(wx.EVT_BUTTON, lambda event: dialog.EndModal(wx.ID_CLOSE))
+            outer.Add(close, 0, wx.ALL | wx.ALIGN_RIGHT, 12)
             dialog.SetSizer(outer)
             dialog.SetEscapeId(wx.ID_CLOSE)
+            text.SetInsertionPoint(0)
             text.SetFocus()
             dialog.ShowModal()
 
+    def about(self, event=None):
+        from desktop.credits import credits_text, ORIGINAL_URL, PROJECT_URL
+        _ = self.translate
+        self.text_window(_('About freeAudio Desktop'), _('Credits and license'),
+                         credits_text(self.settings['desktop'].get('language', 'tr'), VERSION),
+                         [(_('freeAudio Desktop on GitHub'), PROJECT_URL),
+                          (_('Original freeAudio NVDA add-on'), ORIGINAL_URL)])
+
+    def show_news(self):
+        from desktop.help_content import news_text
+        _ = self.translate
+        self.text_window(_("What's new in version %s") % VERSION, _("What's new"),
+                         news_text(self.settings['desktop'].get('language', 'tr')))
+
+    def show_shortcut_list(self):
+        from desktop.help_content import shortcut_list
+        _ = self.translate
+        self.text_window(_('Keyboard shortcuts'), _('Keyboard shortcuts'),
+                         shortcut_list(self.settings['desktop'].get('language', 'tr'), self.shortcuts, self.shortcut_text))
+
+    def show_feedback(self, event=None):
+        from desktop.feedback import FeedbackDialog, read_targets
+        if not self._feedback_window:
+            self._feedback_window = FeedbackDialog(self, read_targets(ROOT / 'release-channel.json'))
+        window = self._feedback_window
+        window.Show(); window.Raise()
+        wx.CallAfter(window.kind.SetFocus)
+
     def change_language(self, event):
         _ = self.translate
-        with wx.SingleChoiceDialog(self, _('Choose language. Restart the application to apply.'),
+        before = self.settings['desktop'].get('language')
+        with wx.SingleChoiceDialog(self, _('Choose the application language.'),
                                    'Language / Dil', ['Türkçe', 'English']) as dialog:
             dialog.SetSelection(0 if self.settings['desktop'].get('language') == 'tr' else 1)
-            if dialog.ShowModal() == wx.ID_OK:
-                self.settings['desktop']['language'] = ['tr', 'en'][dialog.GetSelection()]
-                self.settings.save()
-                self.notifications.message(_('Language saved. Restart the application.'))
+            if dialog.ShowModal() != wx.ID_OK:
+                return
+            chosen = ['tr', 'en'][dialog.GetSelection()]
+        if chosen == before:
+            return
+        self.settings['desktop']['language'] = chosen
+        if not self.persist_settings():
+            self.settings['desktop']['language'] = before
+            return
+        if wx.MessageBox(_('The new language is used after a restart. Restart freeAudio Desktop now?'),
+                         'Language / Dil', wx.YES_NO | wx.ICON_QUESTION, self) == wx.YES:
+            self._restart = True
+            self.Close()
+            if not self._closing and not self._download_shutdown_requested:
+                self._restart = False  # The user kept a recording or download running.
 
     def help(self, event):
         path = ROOT / 'docs' / ('tr' if self.settings['desktop'].get('language') == 'tr' else '') / 'desktop.html'
-        os.startfile(str(path))
+        try:
+            os.startfile(str(path))
+        except OSError:
+            logging.exception('Could not open help')
+            self.notifications.message(self.translate('The help page could not be opened.'))
 
     def check_updates(self, silent=False):
         # The desktop has its own release channel. Never install an NVDA add-on.
@@ -696,7 +792,10 @@ class DesktopFrame(wx.Frame):
         message = self.translate('Version %s is available. Use the update button to download it.') % version
         self._update_notice_text = message
         self._update_status.SetLabel(message)
+        if getattr(self, '_menu', None) is not None:
+            self._menu.set_label('updates', self.translate('Download &update %s...') % version)
         self._update_status.Show()
+        self._updates_button.Show()
         self._update_status.Wrap(680)
         self._updates_button.SetLabel(self.translate('Download &update %s...') % version)
         if getattr(self, '_main_view', None) is not None:
@@ -712,7 +811,11 @@ class DesktopFrame(wx.Frame):
         self._update_notice_text = ''
         self._update_status.SetLabel('')
         self._update_status.Hide()
+        if self._updates_button.HasFocus(): self._stop_button.SetFocus()
+        self._updates_button.Hide()
         self._updates_button.SetLabel(self.translate('Check for &updates'))
+        if getattr(self, '_menu', None) is not None:
+            self._menu.set_label('updates', self.translate('Check for &updates'))
         if getattr(self, '_main_view', None) is not None:
             self._main_view.relayout()
         else:
@@ -810,6 +913,7 @@ class DesktopFrame(wx.Frame):
             if wx.MessageBox(self.translate('A recording is in progress. Stop recording and exit?'),
                              'freeAudio Desktop', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                 self._pending_update = None
+                self._restart = False
                 event.Veto()
                 return
         self._exit_recordings_confirmed = True
@@ -839,6 +943,7 @@ class DesktopFrame(wx.Frame):
                                  'freeAudio Desktop', wx.YES_NO | wx.NO_DEFAULT | wx.ICON_QUESTION, self) != wx.YES:
                     self._pending_update = None
                     self._exit_recordings_confirmed = False
+                    self._restart = False
                     event.Veto()
                     return
             if active or self._download_shutdown_requested:
@@ -851,6 +956,16 @@ class DesktopFrame(wx.Frame):
                     wx.CallLater(100, self.Close)
                     return
         self._closing = True
+        # A wx.Timer must not outlive its window. Destroying the frame would
+        # delete these windows without stopping their refresh timers.
+        for name in ('_downloads_window', '_listening_window', '_continue_window',
+                     '_sleep_window', '_feedback_window'):
+            window = getattr(self, name, None)
+            if window:
+                window.Close(True)
+        if getattr(self, '_tray', None) is not None:
+            self._tray.Destroy()
+            self._tray = None
         if hasattr(self, "sleep_timer"): self.sleep_timer.cancel()
         self._power_pending_since = None
         if manager is not None and not manager.closed:
@@ -890,6 +1005,10 @@ def main():
     parser.add_argument('--smoke-test', action='store_true')
     args = parser.parse_args()
     app = wx.App(False)
+    from desktop.lifetime import install_safe_callbacks, request_activation, hold_running_mutex
+    from desktop import accessibility
+    install_safe_callbacks()
+    accessibility.install()
     from desktop.standard_translation import LocalizedMessageDialog, localized_message_box
     wx.MessageDialog = LocalizedMessageDialog
     wx.MessageBox = localized_message_box
@@ -903,8 +1022,12 @@ def main():
         import hashlib
         app._instance = wx.SingleInstanceChecker('freeAudioDesktop-' + hashlib.sha256(str(directory.resolve()).encode()).hexdigest()[:16])
         if app._instance.IsAnotherRunning():
+            if request_activation(directory):
+                return 0
             wx.MessageBox('freeAudio Desktop is already running. / Uygulama zaten çalışıyor.', 'freeAudio Desktop')
             return 1
+        app._running_mutex = hold_running_mutex()
+        (directory / 'activate.request').unlink(missing_ok=True)
         from desktop.backup import apply_pending_restore, export_profile
         try:
             apply_pending_restore(directory, VERSION)
@@ -934,6 +1057,7 @@ def main():
             settings['freeAudio']['auto_check_updates'] = False
         frame = DesktopFrame(None, title='freeAudio Desktop')
         frame._no_power_actions = args.smoke_test
+        frame._activation_request = directory / 'activate.request'
         translate, notifications = install(ROOT, settings, frame, language)
         sys.path.insert(0, str(ROOT / 'vendor'))
         import freeAudio
@@ -1038,6 +1162,8 @@ def main():
                     'commands': len(frame.shortcuts.commands),
                     'shortcut_failures': frame.shortcuts.failures,
                     'audio_devices': plugin._player.get_audio_devices(),
+                    'windows_voices': freeAudio._list_sapi5_voices(),
+                    'icon': frame._icon is not None,
                     'engine_module_path': freeAudio.__file__,
                     'local_audio_play_and_seek': audio_ok,
                     'screen_reader_bridges': [type(item).__name__ for item in notifications.outputs],
@@ -1060,6 +1186,10 @@ def main():
                     frame.Close()
             wx.CallLater(1000, smoke)
         app.MainLoop()
+        if frame and getattr(frame, '_restart', False):
+            from desktop.lifetime import restart
+            del app._instance  # The new process must not find this one.
+            restart(args)
         return exit_code
     except Exception:
         details = traceback.format_exc()
@@ -1075,4 +1205,6 @@ def main():
 
 
 if __name__ == '__main__':
-    raise SystemExit(main())
+    result = main()
+    from desktop.lifetime import finish
+    finish(result)

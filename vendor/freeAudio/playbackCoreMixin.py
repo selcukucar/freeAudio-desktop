@@ -1383,7 +1383,7 @@ class PlaybackCoreMixin:
 			_notify(_("Transpose only applies to podcasts, audio books and jukebox tracks"))
 		elif reason == "bass_fx_unavailable":
 			# Translators: Spoken when pitch transpose can't be applied because the optional bass_fx library isn't installed.
-			_notify(_("Transpose requires the bass_fx audio component, which isn't available"))
+			_notify(_("Pitch cannot be changed because an audio component is missing. Reinstall the application."))
 		else:
 			_notify(self._format_transpose(value))
 
@@ -1402,7 +1402,7 @@ class PlaybackCoreMixin:
 			_notify(_("Transpose only applies to podcasts, audio books and jukebox tracks"))
 		elif reason == "bass_fx_unavailable":
 			# Translators: Same as the transposeUp case above: spoken when bass_fx isn't installed.
-			_notify(_("Transpose requires the bass_fx audio component, which isn't available"))
+			_notify(_("Pitch cannot be changed because an audio component is missing. Reinstall the application."))
 		else:
 			_notify(self._format_transpose(value))
 

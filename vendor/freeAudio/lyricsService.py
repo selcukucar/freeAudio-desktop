@@ -20,7 +20,7 @@ log = logging.getLogger(__name__)
 
 _BASE	= "https://lrclib.net/api"
 _TIMEOUT = 12
-_UA	  = "freeAudio-NVDA-addon/1.0"
+_UA	  = "freeAudio-Desktop/1.0"
 
 # Station suffix appended by some ICY streams: " - Show Name on domain.tld"
 # Matched and removed from the raw string before any other parsing.

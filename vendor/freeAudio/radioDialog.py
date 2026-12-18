@@ -392,7 +392,7 @@ def check_stream_url(url, timeout=8):
 	try:
 		req = _req.Request(
 			url,
-			headers={"User-Agent": "freeAudio-NVDA/1.0", "Icy-MetaData": "1"},
+			headers={"User-Agent": "freeAudio-Desktop/1.0", "Icy-MetaData": "1"},
 		)
 		with _req.urlopen(req, timeout=timeout) as resp:
 			final_url = resp.url if hasattr(resp, "url") else url
@@ -640,6 +640,12 @@ class RadioDialog(wx.Dialog):
 		self._jukebox_marked = set()
 
 		self._build_ui()
+		# Alt+R, Alt+V and Alt+K are handled in _on_char_hook on every tab.
+		from desktop.accessibility import unique_mnemonics
+		unique_mnemonics(self, reserved="RVK", dynamic={
+			self._fav_btn: [],
+			self._stop_btn: [_("&Stop playback (F8)"), _("&Play last media (F8)")],
+		})
 		self._prepopulate_country_combo()
 		threading.Thread(target=self._fetch_all,       daemon=True).start()
 		threading.Thread(target=self._fetch_countries, daemon=True).start()
@@ -780,7 +786,7 @@ class RadioDialog(wx.Dialog):
 			_("Echo"), _("Flanger"), _("Gargle"), _("Reverb"),
 			_("EQ: Bass Boost"), _("EQ: Treble Boost"), _("EQ: Vocal Boost"),
 		]
-		self._fx_choice = wx.CheckListBox(self, choices=_fx_display)
+		self._fx_choice = nvdaControls.CustomCheckListBox(self, choices=_fx_display)
 		# Translators: Accessible name for the audio-effects checklist (same text as its static label).
 		self._fx_choice.SetName(_("Effects:"))
 		_saved_fx = config.conf["freeAudio"].get("audio_fx", "none")
@@ -849,6 +855,10 @@ class RadioDialog(wx.Dialog):
 		self.SetSizer(main_sizer)
 		self.SetMinSize((560, 620))
 		self.Fit()
+		# Room for every tab and a usable station list, where the screen allows it.
+		work = wx.Display(max(0, wx.Display.GetFromWindow(self.GetParent() or self))).GetClientArea()
+		best = self.GetSize()
+		self.SetSize((min(max(best.width, 820), work.width), min(max(best.height, 740), work.height)))
 
 		# Type-ahead state for country combo
 		self._country_search_str    = ""
@@ -881,7 +891,6 @@ class RadioDialog(wx.Dialog):
 
 		self._vol_spin.Bind(wx.EVT_SPINCTRL,    self._on_vol_changed)
 		self._fx_choice.Bind(wx.EVT_CHECKLISTBOX, self._on_fx_changed)
-		self._fx_choice.Bind(wx.EVT_LISTBOX,      self._on_fx_focus)
 		self._device_choice.Bind(wx.EVT_CHOICE,   self._on_device_changed)
 		self._device_choice.Bind(wx.EVT_SET_FOCUS, self._on_device_choice_focus)
 
@@ -1316,7 +1325,7 @@ class RadioDialog(wx.Dialog):
 		self._sched_days_clb.SetName(_("Active days:"))
 		# No day pre-checked — the user picks explicitly each time.
 		# An empty selection is treated as "every day" by the recorder.
-		self._sched_days_clb.Checked = []
+		self._sched_days_clb.SetCheckedItems([])
 		self._sched_days_clb.Select(0)
 		sizer.Add(self._sched_days_clb, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 
@@ -1452,7 +1461,7 @@ class RadioDialog(wx.Dialog):
 		)
 		# Translators: Accessible name for the day-of-week checklist (same text as its static label).
 		self._timer_days_clb.SetName(_("Active days:"))
-		self._timer_days_clb.Checked = []
+		self._timer_days_clb.SetCheckedItems([])
 		self._timer_days_clb.Select(0)
 		sizer.Add(self._timer_days_clb, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 8)
 		self._timer_days_label.Show(False)
@@ -1792,30 +1801,9 @@ class RadioDialog(wx.Dialog):
 		config.conf["freeAudio"]["volume"] = min(100, vol)
 		event.Skip()
 
-	def _on_fx_focus(self, event):
-		"""Tell the enabled/disabled status of an effect in the list when hovering over it."""
-		idx = event.GetSelection()
-		if idx != wx.NOT_FOUND:
-			label = self._fx_choice.GetString(idx)
-			is_checked = self._fx_choice.IsChecked(idx)
-			# Translators: Effect on/off status spoken when hovering over an item in the Effects checklist; %(effect)s is the effect name, %(state)s the enabled/disabled word below.
-			ui.message(_("%(effect)s %(state)s") % {
-				"effect": label,
-				# Translators: The two possible %(state)s values above, and in the two other identical announcements in _on_fx_changed/_toggle_fx_by_index below.
-				"state": _("enabled") if is_checked else _("disabled"),
-			})
-		event.Skip()
-
 	def _on_fx_changed(self, event):
 		"""Instantly apply all checked effects and save them in the config."""
-		idx = event.GetInt()
-		is_checked = self._fx_choice.IsChecked(idx)
-		label = self._fx_choice.GetString(idx)
-		# Translators: Same effect on/off announcement as _on_fx_focus above, spoken here after actually toggling the effect (checklist click).
-		ui.message(_("%(effect)s %(state)s") % {
-			"effect": label,
-			"state": _("enabled") if is_checked else _("disabled"),
-		})
+		# The checklist itself exposes the new state to screen readers.
 		checked = self._fx_choice.GetCheckedItems()
 		active = [self._fx_keys[i] for i in checked if 0 <= i < len(self._fx_keys)]
 		fx_str = ",".join(active) if active else "none"
@@ -4336,6 +4324,12 @@ class RadioDialog(wx.Dialog):
 			if focused == self._jukebox_remove_btn and self._jukebox_remove_btn.IsEnabled():
 				self._on_jukebox_remove_entry(event)
 				return
+			# Enter activates the focused button, as everywhere else in Windows.
+			if isinstance(focused, wx.Button) and focused.IsEnabled():
+				click = wx.CommandEvent(wx.EVT_BUTTON.typeId, focused.GetId())
+				click.SetEventObject(focused)
+				wx.PostEvent(focused, click)
+				return
 			# For any other widget (country combo, search box, fav filter,
 			# timer/sched/liked lists, SpinCtrl, RadioButton, etc.) Enter must
 			# NOT bubble up to the default button (Play/Pause).  Consume it here.
@@ -5698,14 +5692,6 @@ class RadioDialog(wx.Dialog):
 		self._liked_youtube_btn.Enable(False)
 		self._liked_lyrics_btn.Enable(False)
 		self._liked_remove_btn.Enable(False)
-
-		# Alt+O → YouTube, Alt+M → Remove, Alt+E → Refresh
-		accel_entries = [
-			wx.AcceleratorEntry(wx.ACCEL_ALT, ord("O"), self._liked_youtube_btn.GetId()),
-			wx.AcceleratorEntry(wx.ACCEL_ALT, ord("M"), self._liked_remove_btn.GetId()),
-			wx.AcceleratorEntry(wx.ACCEL_ALT, ord("E"), self._liked_refresh_btn.GetId()),
-		]
-		self._liked_panel.SetAcceleratorTable(wx.AcceleratorTable(accel_entries))
 
 		# Deferred: populated lazily the first time this tab becomes active
 		# (see _apply_tab_side_effects, sel == 4), not eagerly at dialog

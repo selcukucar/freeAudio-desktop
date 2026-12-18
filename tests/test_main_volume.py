@@ -97,7 +97,8 @@ class NativeMainViewTests(unittest.TestCase):
         frame=DesktopFrame(None)
         notifications=Notifications(frame);notifications.outputs=[];notifications.message=Mock()
         player=Mock();player.get_volume.return_value=35;player.has_media.return_value=False
-        plugin=types.SimpleNamespace(_player=player,_dialog=None,_sync_dialog_volume=Mock(),_play_station=Mock())
+        plugin=types.SimpleNamespace(_player=player,_dialog=None,_sync_dialog_volume=Mock(),_play_station=Mock(),
+                                    _open_dialog=Mock())
         translation=gettext.translation('nvda',str(Path(__file__).resolve().parents[1]/'locale'),languages=[language],fallback=True).gettext
         frame.build(plugin,settings,translation,notifications)
         self.app.Yield()
@@ -116,15 +117,14 @@ class NativeMainViewTests(unittest.TestCase):
                 frame,directory,translate=self.build_frame(language)
                 try:
                     view=frame._main_view
-                    playback=[w for w in view.stop.GetParent().GetChildren() if isinstance(w,(wx.Button,wx.SpinCtrl))]
-                    self.assertEqual(playback,[view.stop,view.pause,view.previous,view.following,view.record,view.volume_down,view.volume,view.volume_up])
-                    tools=[w for w in view.browser.GetParent().GetChildren() if isinstance(w,wx.Button)]
-                    self.assertEqual(tools,[view.browser,view.continue_listening,view.sleep,view.downloads,view.listening,view.settings,view.commands,view.messages,view.language,view.updates,view.backup,view.help,view.about,view.exit])
+                    controls=[w for w in view.panel.GetChildren() if isinstance(w,(wx.Button,wx.SpinCtrl))]
+                    self.assertEqual(controls,[view.stop,view.pause,view.previous,view.following,view.volume_down,view.volume,view.volume_up,view.record,view.browser,view.continue_listening,view.updates])
+                    self.assertFalse(view.updates.IsShown())
                     self.assertEqual(view.volume.GetName(),translate('Volume (%)'))
                     self.assertIsInstance(view.volume.GetPrevSibling(),wx.StaticText)
                     self.assertEqual(view.volume.GetPrevSibling().GetLabel(),translate('Volume (%)'))
                     self.assertEqual((view.volume.GetMin(),view.volume.GetMax()),(0,200))
-                    self.assertTrue(all(control.GetHandle() for control in playback+tools))
+                    self.assertTrue(all(control.GetHandle() for control in controls))
                 finally:self.cleanup(frame,directory)
 
     def test_download_and_history_windows_keep_selection_names_and_playback_keys(self):
@@ -250,10 +250,11 @@ class NativeMainViewTests(unittest.TestCase):
             self.assertEqual(continuation.list.GetPrevSibling().GetLabel(),'Yarım kalan podcastler ve sesli kitaplar')
             self.assertFalse(continuation.play.IsEnabled())
             frame.refresh_local_shortcut_labels()
-            self.assertIn('Ctrl+Shift+T',frame._main_view.sleep.GetLabel())
-            before=frame._main_view.sleep.GetLabel()
+            item=frame._menu.items['sleep'][0]
+            self.assertIn('Ctrl+Shift+T',item.GetItemLabel())
+            before=item.GetItemLabel()
             frame.sleep_tick();frame.refresh_local_shortcut_labels()
-            self.assertEqual(frame._main_view.sleep.GetLabel(),before)
+            self.assertEqual(item.GetItemLabel(),before)
         finally:
             if sleep:sleep.Close()
             if continuation:continuation.Close()

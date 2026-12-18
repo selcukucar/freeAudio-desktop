@@ -25,7 +25,7 @@ import urllib.request
 
 log = logging.getLogger(__name__)
 
-USER_AGENT = "freeAudio-NVDA/1.0"
+USER_AGENT = "freeAudio-Desktop/1.0"
 REQUEST_TIMEOUT = 6
 
 TUNEIN_SEARCH_URL = "https://opml.radiotime.com/Search.ashx"

@@ -26,7 +26,7 @@ def _resolve_playlist_url(url, timeout=8):
 		return url
 	try:
 		req = urllib.request.Request(
-			url, headers={"User-Agent": "freeAudio-NVDA/1.0", "Icy-MetaData": "1"})
+			url, headers={"User-Agent": "freeAudio-Desktop/1.0", "Icy-MetaData": "1"})
 		with urllib.request.urlopen(req, timeout=timeout) as resp:
 			final_url = resp.url if hasattr(resp, "url") else url
 			ct = (resp.headers.get("content-type") or "").lower().split(";")[0].strip()

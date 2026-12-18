@@ -1,88 +1,322 @@
-"""User-facing guide, separate from developer and packaging instructions."""
+"""User guide, release news and shortcut list, separate from developer documentation.
+
+A section body is plain text: a line starting with '- ' is a list item and a
+line of the form 'key | description' is a shortcut row. Everything else is a
+paragraph.
+"""
+import html
+from .credits import credits_text
+
+LIBRARY_KEYS = {
+    'tr': [
+        ('F1', 'Yardım'), ('F2', 'Çalanı bildir'), ('F3 / F4', 'Önceki / sonraki istasyon, bölüm veya parça'),
+        ('Shift+F3 / Shift+F4', 'Önceki / sonraki podcast, kitap kısmı veya müzik kutusu öğesi'),
+        ('F5 / F6', 'Sesi azalt / artır'), ('F7', 'Duraklat veya sürdür'), ('F8', 'Durdur veya son dinleneni oynat'),
+        ('F9', 'Seçili favoriyi yeniden adlandır'), ('F11', 'Ses çıkış aygıtını seç'), ('F12', 'Bulunduğunuz yere yer imi ekle'),
+        ('Alt+1 … Alt+8', 'Sekmeye geç'), ('Ctrl+Tab / Ctrl+Shift+Tab', 'Sonraki / önceki sekme'),
+        ('Alt+R', 'İstasyon arama alanı'), ('Alt+V', 'Seçili istasyonu favorilere ekle'),
+        ('Alt+Sol / Alt+Sağ', '1 saniye geri / ileri'), ('Ctrl+1 … Ctrl+0', 'Ses efektlerini aç veya kapat'),
+        ('Enter', 'Listede seçili öğeyi oynat'), ('Uygulamalar tuşu veya Shift+F10', 'Seçili öğenin menüsü'),
+        ('Nokta', 'Öğeyi toplu silme için işaretle'), ('Shift+Home / Shift+End', 'Başa / sona kadar işaretle'),
+        ('Delete', 'Seçili veya işaretli öğeleri listeden kaldır'),
+        ('Virgül', 'Favoriyi veya müzik kutusu öğesini taşı: önce öğede, sonra yeni yerinde basın'),
+        ('Esc', 'Kütüphaneyi kapat; çalma sürer')],
+    'en': [
+        ('F1', 'Help'), ('F2', 'Announce what is playing'), ('F3 / F4', 'Previous / next station, episode or track'),
+        ('Shift+F3 / Shift+F4', 'Previous / next podcast, book part or jukebox entry'),
+        ('F5 / F6', 'Decrease / increase volume'), ('F7', 'Pause or resume'), ('F8', 'Stop, or play the last media'),
+        ('F9', 'Rename the selected favourite'), ('F11', 'Choose the audio output device'), ('F12', 'Add a bookmark at the current position'),
+        ('Alt+1 … Alt+8', 'Go to a tab'), ('Ctrl+Tab / Ctrl+Shift+Tab', 'Next / previous tab'),
+        ('Alt+R', 'Station search field'), ('Alt+V', 'Add the selected station to favourites'),
+        ('Alt+Left / Alt+Right', 'Back / forward 1 second'), ('Ctrl+1 … Ctrl+0', 'Turn audio effects on or off'),
+        ('Enter', 'Play the item selected in a list'), ('Applications key or Shift+F10', 'Menu of the selected item'),
+        ('Period', 'Mark an item for removal together with others'), ('Shift+Home / Shift+End', 'Mark up to the start / end'),
+        ('Delete', 'Remove the selected or marked items from the list'),
+        ('Comma', 'Move a favourite or jukebox entry: press on the item, then at its new place'),
+        ('Esc', 'Close the library; playback continues')],
+}
+
+MAIN_KEYS = {
+    'tr': [('Alt veya F10', 'Menü çubuğu'), ('F1', 'Yardım'), ('F5 / F6', 'Sesi azalt / artır'),
+           ('F8', 'Durdur; yeniden basınca son dinleneni oynat')],
+    'en': [('Alt or F10', 'Menu bar'), ('F1', 'Help'), ('F5 / F6', 'Decrease / increase volume'),
+           ('F8', 'Stop; press again to play the last media')],
+}
+
+_WINDOW_KEYS = {
+    'tr': [('Ctrl+Shift+L', 'Kütüphane'), ('Ctrl+Shift+C', 'Dinlemeye devam et'), ('Ctrl+Shift+D', 'İndirmeler'),
+           ('Ctrl+Shift+H', 'Dinleme geçmişi'), ('Ctrl+Shift+T', 'Uyku zamanlayıcısı'),
+           ('Ctrl+Shift+Sol / Sağ', 'Önceki / sonraki bölüm'), ('Ctrl+Shift+S', 'Ayarlar'),
+           ('Ctrl+Shift+K', 'Komutlar ve kısayollar'), ('Ctrl+Shift+N', 'Bildirim geçmişi'),
+           ('Ctrl+Shift+G', 'Dil'), ('Ctrl+Shift+B', 'Profil yedeği'), ('Ctrl+Shift+U', 'Güncellemeleri denetle'),
+           ('Ctrl+Shift+F', 'Geri bildirim'), ('Ctrl+Shift+M', 'Bildirim alanına gizle'),
+           ('Ctrl+Shift+F1', 'Yardım'), ('Ctrl+Shift+F2', 'Hakkında'), ('Ctrl+Shift+F3', 'Klavye kısayolları listesi'),
+           ('Ctrl+Shift+Q', 'Çıkış')],
+    'en': [('Ctrl+Shift+L', 'Library'), ('Ctrl+Shift+C', 'Continue listening'), ('Ctrl+Shift+D', 'Downloads'),
+           ('Ctrl+Shift+H', 'Listening history'), ('Ctrl+Shift+T', 'Sleep timer'),
+           ('Ctrl+Shift+Left / Right', 'Previous / next episode or chapter'), ('Ctrl+Shift+S', 'Settings'),
+           ('Ctrl+Shift+K', 'Commands and shortcuts'), ('Ctrl+Shift+N', 'Notification history'),
+           ('Ctrl+Shift+G', 'Language'), ('Ctrl+Shift+B', 'Profile backup'), ('Ctrl+Shift+U', 'Check for updates'),
+           ('Ctrl+Shift+F', 'Feedback'), ('Ctrl+Shift+M', 'Hide to the notification area'),
+           ('Ctrl+Shift+F1', 'Help'), ('Ctrl+Shift+F2', 'About'), ('Ctrl+Shift+F3', 'List of keyboard shortcuts'),
+           ('Ctrl+Shift+Q', 'Exit')],
+}
+
+_GLOBAL_KEYS = {
+    'tr': [('R', 'Kütüphane'), ('O', 'Podcastler'), ('L', 'Sesli kitaplar'), ('U', 'Müzik kutusu'),
+           ('P', 'Duraklat veya sürdür'), ('S', 'Durdur'), ('E', 'Anlık kaydı başlat veya durdur'),
+           ('I', 'Çalanı bildir'), ('V', 'Çalan istasyonu favorilere ekle; podcast veya kitapsa indir'), ('B', 'Yer imi ekle'),
+           ('Yukarı / Aşağı', 'Sesi artır / azalt'), ('Sol / Sağ', 'Önceki / sonraki istasyon'),
+           ('F3 / F4', 'Önceki / sonraki istasyon, bölüm veya parça'), ('F5 / F6', 'Önceki / sonraki podcast veya kitap kısmı'),
+           ('J / K', '15 saniye geri / ileri'), ('F9 / F10', '1 saniye geri / ileri'),
+           ('T', 'Zaman kaydırmayı aç veya kapat'), ('F7 / F8', 'Çalma hızını azalt / artır'),
+           ('M', 'Sesi ikinci bir aygıta da ver'), ('W', 'Kayıt klasörünü aç')],
+    'en': [('R', 'Library'), ('O', 'Podcasts'), ('L', 'Audio books'), ('U', 'Jukebox'),
+           ('P', 'Pause or resume'), ('S', 'Stop'), ('E', 'Start or stop instant recording'),
+           ('I', 'Announce what is playing'), ('V', 'Add the station to favourites; downloads an episode or book'), ('B', 'Add a bookmark'),
+           ('Up / Down', 'Increase / decrease volume'), ('Left / Right', 'Previous / next station'),
+           ('F3 / F4', 'Previous / next station, episode or track'), ('F5 / F6', 'Previous / next podcast or book part'),
+           ('J / K', 'Back / forward 15 seconds'), ('F9 / F10', 'Back / forward 1 second'),
+           ('T', 'Turn time shift on or off'), ('F7 / F8', 'Decrease / increase playback speed'),
+           ('M', 'Mirror audio to a second device'), ('W', 'Open the recordings folder')],
+}
+
+
+def _rows(items, prefix=''):
+    return '\n'.join(prefix + key + ' | ' + text for key, text in items)
+
+
 GUIDES = {
     'tr': [
-        ('Başlarken', 'Kütüphaneyi aç düğmesi radyo, favoriler, kayıt, zamanlayıcı, beğenilen şarkılar, podcast, sesli kitap ve müzik kutusu sekmelerini açar. Uygulama NVDA kurulmadan da çalışır.'),
-        ('Klavye ile kullanım', 'Tab ve Shift+Tab ile kontroller arasında, Ctrl+Tab ve Ctrl+Shift+Tab ile sekmeler arasında gezinin. Listelerde ok tuşlarını, seçili medyayı çalmak için Enter tuşunu kullanın. F1 bu yardımı açar. Komutlar ve kısayollar penceresinde bütün komutları çalıştırabilir ve genel kısayolları değiştirebilirsiniz. Boş kısayol ilgili genel tuş bileşimini kapatır. Kullanılamayan bileşimler aynı pencerede listelenir.'),
-        ('Radyo ve favoriler', 'Arama alanına istasyon adını yazın, sonuç listesindeki istasyonu seçip Enter tuşuna basın. Favorilere ekle ile istasyonu saklayabilirsiniz. Kendi yayın adresinizi Özel istasyon ekle düğmesiyle girebilirsiniz. Yayınlar ve arama sonuçları internet bağlantısı gerektirir.'),
-        ('Podcast ve sesli kitaplar', 'Podcast sekmesinde bir RSS adresine abone olabilir veya podcast arayabilirsiniz. Bölümü seçip Enter ile oynatın. Sesli Kitaplar sekmesinde LibriVox, Gutenberg ve GETEM kaynakları bulunur. GETEM erişimi kendi üyeliğinizi gerektirir. Bölüm konumu ve kitaplık kayıtları saklanır.'),
-        ('Yerel müzik ve yer imleri', 'Müzik Kutusu sekmesinden dosya veya klasör ekleyin. Taşınan veya adı değişen yerel dosyaları yeniden seçmeniz gerekebilir. Dosya, podcast ve kitaplarda yer imi ekleyebilir; metin veya sesli not iliştirebilirsiniz. Metinli notlar, notun okunmasının bitişini bekleyebilmek için Windows sesiyle okunur.'),
-        ('Başlangıç ve erişilebilirlik ayarları', 'Uygulama açıldığında son dinleneni sürdür seçeneği bu uygulamanın her açılışında son medyayı sürdürür. Ekran okuyucunun başlatılmasıyla ilgili değildir. Ekran okuyucu seçimi bildirimleri çalışan ekran okuyucuya, Windows sesi seçimi ayrı bir Windows sesine gönderir. Braille bildirimleri isteğe bağlıdır; NVDA veya JAWS ve bağlı bir braille ekranı gerekir. Braille ekranınız yoksa kutuyu işaretlemeden bırakabilirsiniz. Bildirim geçmişi son iletileri tekrar okumanızı ve kopyalamanızı sağlar.'),
-        ('Kayıt, zaman kaydırma ve zamanlayıcılar', 'Kayıt sekmesinden anlık veya zamanlanmış kayıtları yönetin. Kayıt sırasında dinleme devam edebilir. Kayıt sürerken uygulamayı kapatmayı seçerseniz kayıt durdurulmadan önce onay istenir. Zaman kaydırma, ayarlardan etkinleştirilince desteklenen canlı yayınlarda geriye gitmenizi sağlar. Zamanlanmış işler için uygulama açık olmalıdır. Bilgisayar kapalıyken veya uygulama kapalıyken işler başlayamaz.'),
-        ('İsteğe bağlı ses araçları', 'Çalma hızı, perde ve efektler medya türüne ve ses motoruna bağlıdır. Müzik tanıma ile bazı kayıt dönüştürmeleri FFmpeg gerektirir. Gerekli olduğunda Ayarlar bölümündeki FFmpeg yolu alanından kendi ffmpeg.exe dosyanızı seçin. Bu araç pakete dahil değildir.'),
-        ('Profil yedekleme ve güncelleme', 'Profil yedekleme ve geri yükleme düğmesi ayarlarınızı, favorileri, abonelikleri, kitaplıkları, ilerleme bilgilerini ve yer imi notlarını ZIP olarak yedekler. İndirilen medya, kayıtlar ve hesap giriş bilgileri dahil değildir. Geri yükleme önce yedeği doğrular; sonraki açılışta uygulanır ve mevcut profiliniz ayrıca yedeklenir. Yeni sürüm ilk açıldığında da önceki profilin otomatik yedeği alınır. Yayın kanalı henüz açılmadıysa otomatik güncelleme ayarı gösterilmez.'),
-        ('Taşınabilir kullanım ve çıkış', 'Taşınabilir ZIP dosyasını tamamen çıkarın. Ayarlar EXE yanındaki data klasöründe saklanır. Kurulu sürüm verileri kullanıcı hesabınızın AppData/Roaming/freeAudioDesktop klasöründedir. Kurulum güncellemesi bu verileri korur. Kütüphaneyi kapatmak çalmayı durdurmaz. Ana penceredeki Çıkış uygulamayı tamamen kapatır; çalma ve kayıt durur.'),
+        ('Başlarken', '''freeAudio Desktop ile radyo, podcast, sesli kitap ve kendi müziklerinizi dinleyebilirsiniz. Uygulama bağımsızdır; bir ekran okuyucunun kurulu olması gerekmez.
+İlk yayınınızı açmak için:
+- Ana pencerede Kütüphaneyi aç düğmesine basın.
+- Arama alanına istasyonun adını yazın.
+- Sonuç listesinde okla istasyonu seçip Enter tuşuna basın.
+Yayınlar, arama ve indirme internet bağlantısı gerektirir.'''),
+        ('Ana pencere ve menüler', '''Ana pencerede yalnız çalmayla ilgili düğmeler bulunur. Diğer bütün işlevler menü çubuğundadır. Menüye Alt veya F10 ile girin; sağ ve sol okla menüler, aşağı ve yukarı okla seçenekler arasında gezin.
+- Dosya: kütüphane, dinlemeye devam et, indirmeler, dinleme geçmişi, profil yedeği, bildirim alanına gizle ve çıkış.
+- Oynatma: durdur, duraklat, önceki ve sonraki bölüm, ses düzeyi, çıkış aygıtı, kayıt ve uyku zamanlayıcısı.
+- Kütüphane: kütüphanenin her sekmesine doğrudan geçiş.
+- Araçlar: ayarlar, komutlar ve kısayollar, dil, bildirim geçmişi.
+- Yardım: bu kılavuz, kısayol listesi, yenilikler, geri bildirim, güncelleme ve hakkında.
+Bir seçeneğin kısayolu varsa menüde yanında yazar.'''),
+        ('Ana pencere kısayolları', 'Bu tuşlar ana pencere etkinken çalışır. Araçlar menüsündeki Komutlar ve kısayollar penceresinden Ctrl+Shift bileşimlerini değiştirebilir veya kapatabilirsiniz.\n'
+         + _rows(MAIN_KEYS['tr'] + _WINDOW_KEYS['tr'])),
+        ('Kütüphane kısayolları', 'Bu tuşlar kütüphane penceresinde çalışır.\n' + _rows(LIBRARY_KEYS['tr'])),
+        ('Her yerde çalışan kısayollar', 'Başka bir programdayken de bu tuşlarla freeAudio’yu yönetebilirsiniz.\n'
+         + _rows(_GLOBAL_KEYS['tr'], 'Ctrl+Alt+Shift+') + '\nCtrl+Shift+F7 / F8 | Perdeyi düşür / yükselt\n'
+         'Bir bileşim başka bir programca kullanılıyorsa çalışmaz ve Komutlar ve kısayollar penceresinde belirtilir. Aynı pencerede yeni bir tuş atayabilir, kısayolu boş bırakarak kapatabilir veya varsayılana dönebilirsiniz. Güncel atamaların tamamı Yardım menüsündeki Klavye kısayolları penceresindedir.'),
+        ('Oynatma ve ses düzeyi', '''F8 çalmayı veya süren bağlantıyı durdurur; yeniden basınca son dinlenen açılır. Oynat / duraklat / sürdür düğmesi çalanı duraklatır ve kaldığı yerden sürdürür. Durdurmak, süren kayıtları etkilemez.
+F5 sesi 5 puan azaltır, F6 artırır. Ses düzeyi alanına sayı yazıp Enter ile de uygulayabilirsiniz. Aralık 0–200’dür; 100’ün üzeri sesi yükseltir ve bozulmaya yol açabilir. Uygulama yeniden açıldığında ses en çok 100 olur.'''),
+        ('Radyo ve favoriler', '''Tüm İstasyonlar sekmesinde istasyon arayın veya ülke seçin. Alt+V seçili istasyonu favorilere ekler. Özel istasyon ekle düğmesiyle kendi yayın adresinizi girebilirsiniz.
+Favoriler sekmesinde F9 istasyonu yeniden adlandırır, virgül yerini değiştirir, Delete listeden çıkarır. Her favori için Komutlar ve kısayollar penceresinden ayrı bir tuş atayabilirsiniz.'''),
+        ('Radyo kaydı', '''Çalan radyoyu kaydetmek için ana penceredeki Radyo kaydını başlat düğmesini, Oynatma menüsünü veya Ctrl+Alt+Shift+E tuşlarını kullanın. Aynı komut kaydı bitirir ve dosyanın yerini bildirir.
+Kayıt, dinlemeden bağımsızdır: yayını durdursanız veya başka bir şey açsanız da sürer. Planlı kayıtları kütüphanenin Kayıt sekmesinden ekleyin. Planlı işlerin başlaması için uygulama açık olmalıdır; bildirim alanında gizli olması yeterlidir.
+Kayıt klasörünü Ayarlar’daki Kayıt sayfasından değiştirebilirsiniz. Alan boşsa Belgeler içindeki freeAudio Recordings klasörü kullanılır. Klasör kullanılamıyorsa hata bildirilir, başka bir yere yazılmaz.'''),
+        ('Canlı yayında geri alma', 'Zaman kaydırmayı Ayarlar’dan veya Ctrl+Alt+Shift+T ile açın. Ardından Ctrl+Alt+Shift+J 15 saniye geri, K 15 saniye ileri götürür. Canlı yayına yetiştiğinizde K sizi canlı yayına döndürür.'),
+        ('Podcastler', '''Podcastler sekmesinde podcast arayın veya RSS adresini girip abone olun. Bölümü seçip Enter ile oynatın. Kaldığınız yer saklanır.
+Bir bölümü indirmek için listede Uygulamalar tuşuna veya Shift+F10’a basıp Bölümü indir seçeneğini kullanın. Önizlemeden indirmek için abone olmak gerekmez.'''),
+        ('İndirmeler', '''Dosya menüsündeki İndirmeler penceresi süren ve biten indirmeleri gösterir. Podcast adına ve dinlenme durumuna göre süzebilirsiniz. Aynı anda iki bölüm iner; pencereyi kapatmak indirmeyi durdurmaz.
+Listeden kaldır dosyayı korur. Dosyayı sil ayrıca onay ister.'''),
+        ('Sesli kitaplar', 'LibriVox, Gutenberg ve GETEM kaynakları desteklenir. GETEM için kendi üyeliğiniz gerekir. Kitabı kitaplığınıza eklediğinizde kaldığınız bölüm ve konum saklanır.'),
+        ('Dinlemeye devam et ve geçmiş', 'Dinlemeye devam et, yarım kalan podcast ve kitapları konumlarıyla listeler; Enter kaldığı yerden sürdürür. Dinleme geçmişi son 200 farklı medyayı gösterir. Geçmişi temizlemek dosyaları silmez.'),
+        ('Müzik kutusu ve yer imleri', '''Müzik Kutusu sekmesine ses dosyaları veya klasörler ekleyin. Dosyayı taşır veya adını değiştirirseniz yeniden eklemeniz gerekir.
+Podcast, kitap veya dosya çalarken kütüphanede F12 ile yer imi ekleyin. Yer imine metin veya sesli not iliştirebilirsiniz.'''),
+        ('Uyku zamanlayıcısı', '''Oynatma menüsünden açın; 15, 30, 60 dakika veya 1–480 dakika arasında bir süre seçin. Podcast ve kitaplarda bölüm sonunu da seçebilirsiniz. Süre dolunca çalma durur; kayıt ve indirmeler sürer.
+Bilgisayarı kapat seçilirse 60 saniye önce uyarı verilir ve iptal edebilirsiniz. Kayıt veya indirme sürüyorsa bilgisayar kapatılmaz. Zamanlayıcı yalnız bu oturum içindir; penceresini kapatmak onu iptal etmez.'''),
+        ('Ayarlar', '''Ayarlar beş sayfadadır: Genel, Çalma ve ses, Bildirimler, Kayıt, Kütüphane. Sayfalar arasında Ctrl+Tab ile geçin. İptal, denemekte olduğunuz ses efektlerini de geri alır.
+- Genel: açılışta son dinleneni sürdürme ve güncelleme denetimi.
+- Bildirimler: iletilerin çalışan ekran okuyucuya mı yoksa ayrı bir Windows sesine mi gideceği. Braille bildirimleri için NVDA veya JAWS ve bir braille ekranı gerekir.
+- Kütüphane: kullanmadığınız Podcast, Sesli Kitaplar veya Müzik Kutusu sekmelerini kapatma.
+Müzik tanıma ve bazı kayıt dönüştürmeleri için FFmpeg gerekir. Uygulamayla birlikte gelmez; ffmpeg.exe dosyanızı Ayarlar’dan seçin.'''),
+        ('Bildirim alanı', 'Dosya menüsündeki Bildirim alanına gizle ana pencereyi kapatmadan gizler; çalma, kayıt, indirme ve her yerde çalışan kısayollar sürer. Geri getirmek için Windows+B ile bildirim alanına gidip freeAudio Desktop üzerinde Enter’a basın veya uygulamayı yeniden başlatın: açık olan pencere öne gelir.'),
+        ('Geri bildirim gönderme', '''Yardım menüsünden Geri bildirim gönder’i seçin. Türü, konuyu ve iletinizi tek pencerede yazın, ardından Gönder’e basın. Eklenecek teknik bilgiler pencerede aynen gösterilir; istemezseniz onay kutusunu kaldırın. Dinledikleriniz ve dosya yollarınız eklenmez.
+İletinin nasıl gideceği pencerede yazar. GitHub üzerinden gönderimde doldurulmuş form tarayıcınızda açılır ve orada onaylanır; GitHub hesabı gerekir, iletiler herkese açıktır.
+Pencereyi göndermeden kapatırsanız yazdıklarınız bir sonraki açılışa kadar saklanır.'''),
+        ('Güncelleme', '''Açılışta denetim seçiliyse yeni sürüm bir kez bildirilir ve ana pencerede güncelleme düğmesi görünür. Siz seçmeden hiçbir şey indirilmez. Kurulu sürüm, güncellemeyi indirip kurar ve yeniden açılır; ayarlarınız korunur.
+Taşınabilir sürümde yeni ZIP dosyası indirilir. Uygulamayı kapatın, ZIP’i açın ve eski data klasörünüzü koruyun.
+Paketler dijital olarak imzalı değildir. İndirilen dosyanın yayımlanan dosyayla aynı olduğu denetlenir, ancak bu bir yayıncı imzası değildir; Windows yayıncıyı bilinmiyor olarak gösterebilir.'''),
+        ('Yedekleme', 'Dosya menüsündeki Profil yedekleme ve geri yükleme; ayarları, favorileri, abonelikleri, kitaplıkları, konumları ve yer imlerini bir ZIP dosyasına yazar. Kayıtlar, indirilen dosyalar ve hesap parolaları yedeğe girmez. Geri yükleme uygulamanın sonraki açılışında yapılır; önce mevcut profiliniz yedeklenir.'),
+        ('Verileriniz ve kaldırma', '''Kurulu sürümün ayarları ve kitaplıkları AppData\\Roaming\\freeAudioDesktop klasöründedir. Taşınabilir sürüm bunları EXE yanındaki data klasöründe tutar; kaldırmak için klasörü silmeniz yeterlidir.
+Kurulu sürümü Windows Ayarlar’dan kaldırdığınızda program dosyaları, kısayollar, ayarlar, kitaplıklar, otomatik yedekler ve günlükler birlikte silinir. Tüm kullanıcılar için kurulduysa bu, bilgisayardaki her Windows hesabı için geçerlidir. Ek bir işlem gerekmez. Ayarlarınızı ileride kullanacaksanız kaldırmadan önce profil yedeği alın ve başka bir klasöre kaydedin.
+Kendi ses kayıtlarınız ve indirdiğiniz podcastler sizin dosyalarınızdır; kaldırma bunlara dokunmaz.'''),
+        ('Sorun giderme', '''- Ses yok: Oynatma menüsünden çıkış aygıtını ve ses düzeyini denetleyin.
+- Kısayol çalışmıyor: Araçlar, Komutlar ve kısayollar penceresinde kullanılamayanlar listesine bakın.
+- Bir bildirimi kaçırdınız: Araçlar, Bildirim geçmişi son iletileri gösterir.
+- Yayın açılmıyor: istasyon yayında olmayabilir; başka bir istasyonla deneyin.
+- Sorun sürüyorsa Yardım menüsünden geri bildirim gönderin.'''),
     ],
     'en': [
-        ('Getting started', 'Open Library provides tabs for radio, favourites, recordings, timers, liked songs, podcasts, audio books and local music. The application runs without an NVDA installation.'),
-        ('Keyboard access', 'Use Tab and Shift+Tab between controls, Ctrl+Tab and Ctrl+Shift+Tab between tabs, arrow keys in lists, and Enter to play the selected item. F1 opens this guide. Commands and Shortcuts exposes every command and lets you change global hotkeys. Leave a shortcut empty to disable it. Unavailable combinations are listed in that window.'),
-        ('Radio and favourites', 'Type a station name in Search, select a result and press Enter. Add to Favourites saves a station. Add Custom Station accepts a direct audio stream address. Search and online playback require an internet connection.'),
-        ('Podcasts and audio books', 'Subscribe to an RSS feed or search for a podcast, then select an episode and press Enter. Audio Books supports LibriVox, Gutenberg and GETEM. GETEM requires your own membership. Library entries and playback positions are saved.'),
-        ('Local music and bookmarks', 'Add files or folders from the Jukebox tab. Select files again if you move or rename them. Bookmarks for files, episodes and book chapters may include text or recorded notes. Text notes use a Windows voice so playback can wait for the note to finish.'),
-        ('Startup and accessibility settings', 'Resume last media when the application starts refers to this application, independently of screen-reader startup. Screen Reader sends notifications through a running supported screen reader; Windows Voice uses a separate Windows voice. Braille notifications are optional and require NVDA or JAWS plus a connected braille display. Leave the option unchecked if you do not use one. Notification History lets you reread and copy recent messages.'),
-        ('Recording, time shift and timers', 'Manage instant and scheduled recordings on the Recording tab. Listening can continue during recording. Exiting during an active recording asks for confirmation before stopping it. Enable the time-shift buffer in Settings to rewind supported live streams. Scheduled jobs require the application to remain open; they cannot start while the computer or application is off.'),
-        ('Optional audio tools', 'Speed, pitch and effects depend on the media type and audio engine. Music recognition and some recording conversions need FFmpeg. Select your ffmpeg.exe in Settings when required. FFmpeg is not bundled.'),
-        ('Profile backup and updates', 'Profile Backup and Restore saves settings, favourites, subscriptions, libraries, progress and bookmark notes to a ZIP file. Downloaded media, recordings and account credentials are excluded. Restore validates the archive first and applies it on the next startup, after backing up the current profile. The first launch of a new version also backs up the previous profile. Automatic update settings are hidden until a release channel is available.'),
-        ('Portable use and exit', 'Extract the complete portable ZIP. Portable preferences are stored in data next to the executable. Installed preferences are in AppData/Roaming/freeAudioDesktop under your Windows user account. Installing a new version preserves those preferences. Closing the library keeps playback running. Exit on the main window closes the application and stops playback and recording.'),
+        ('Getting started', '''freeAudio Desktop plays radio, podcasts, audio books and your own music. It is a stand-alone application and does not need a screen reader to be installed.
+To open your first station:
+- Choose Open library in the main window.
+- Type the name of a station in the search field.
+- Select a station in the results with the arrow keys and press Enter.
+Stations, search and downloads need an internet connection.'''),
+        ('Main window and menus', '''The main window only contains playback controls. Everything else is in the menu bar. Press Alt or F10 to reach it, Left and Right to move between menus, and Up and Down to move between commands.
+- File: library, continue listening, downloads, listening history, profile backup, hide to the notification area and exit.
+- Playback: stop, pause, previous and next episode, volume, output device, recording and sleep timer.
+- Library: go directly to any library tab.
+- Tools: settings, commands and shortcuts, language, notification history.
+- Help: this guide, the shortcut list, what’s new, feedback, updates and about.
+A command that has a shortcut shows it in the menu.'''),
+        ('Main window shortcuts', 'These keys work while the main window is active. The Ctrl+Shift combinations can be changed or turned off in Tools, Commands and shortcuts.\n'
+         + _rows(MAIN_KEYS['en'] + _WINDOW_KEYS['en'])),
+        ('Library shortcuts', 'These keys work in the library window.\n' + _rows(LIBRARY_KEYS['en'])),
+        ('Shortcuts that work everywhere', 'These keys control freeAudio while you are using another program.\n'
+         + _rows(_GLOBAL_KEYS['en'], 'Ctrl+Alt+Shift+') + '\nCtrl+Shift+F7 / F8 | Lower / raise pitch\n'
+         'A combination that another program already uses does not work and is reported in Commands and shortcuts. There you can assign a different key, leave the shortcut empty to turn it off, or return to the default. Help, Keyboard shortcuts lists all current assignments.'),
+        ('Playback and volume', '''F8 stops playback or a pending connection; pressing it again opens the last media. Play / pause / resume pauses the current media and continues from the same place. Stopping does not affect recordings.
+F5 lowers the volume by 5 and F6 raises it. You can also type a number in the Volume field and press Enter. The range is 0 to 200; values above 100 amplify the sound and may distort it. The volume is at most 100 when the application starts again.'''),
+        ('Radio and favourites', '''Search for a station or choose a country on the All Stations tab. Alt+V adds the selected station to your favourites. Add custom station accepts your own stream address.
+On the Favourites tab F9 renames a station, comma moves it and Delete removes it. You can assign a separate key to every favourite in Commands and shortcuts.'''),
+        ('Recording radio', '''To record the playing station use Start radio recording in the main window, the Playback menu or Ctrl+Alt+Shift+E. The same command ends the recording and reports where the file is.
+Recording is independent of listening: it continues if you stop the station or play something else. Add scheduled recordings on the Recording tab of the library. The application must be running for scheduled jobs to start; it may be hidden in the notification area.
+Change the recordings folder on the Recording page of Settings. If the field is empty, freeAudio Recordings in Documents is used. If the folder is unavailable you get an error; nothing is written elsewhere.'''),
+        ('Rewinding live radio', 'Turn on time shift in Settings or with Ctrl+Alt+Shift+T. Ctrl+Alt+Shift+J then goes back 15 seconds and K goes forward 15 seconds. Once you have caught up, K returns to the live station.'),
+        ('Podcasts', '''On the Podcasts tab search for a podcast, or enter an RSS address to subscribe. Select an episode and press Enter to play it. Your position is saved.
+To download an episode press the Applications key or Shift+F10 in the list and choose Download episode. Downloading from the preview does not need a subscription.'''),
+        ('Downloads', '''File, Downloads shows active and finished downloads. Filter them by podcast or by listened status. Two episodes download at a time, and closing the window does not stop them.
+Remove from list keeps the file. Delete downloaded file asks for confirmation.'''),
+        ('Audio books', 'LibriVox, Gutenberg and GETEM are supported. GETEM needs your own membership. When a book is in your library, its chapter and position are saved.'),
+        ('Continue listening and history', 'Continue listening lists unfinished episodes and books with their positions; Enter resumes one. Listening history shows the last 200 different items. Clearing the history does not delete files.'),
+        ('Jukebox and bookmarks', '''Add audio files or folders on the Jukebox tab. Add a file again if you move or rename it.
+While an episode, book or file plays, press F12 in the library to add a bookmark. You can attach a text or voice note to it.'''),
+        ('Sleep timer', '''Open it from the Playback menu and choose 15, 30 or 60 minutes or any time from 1 to 480 minutes. For podcasts and books you can also choose the end of the episode or chapter. Playback stops when the time is up; recordings and downloads continue.
+If you choose to shut down the computer, you are warned 60 seconds before and can cancel. The computer is not shut down while a recording or download is active. The timer lasts for this session only, and closing its window does not cancel it.'''),
+        ('Settings', '''Settings has five pages: General, Playback and sound, Notifications, Recording and Library. Use Ctrl+Tab to change pages. Cancel also reverts audio effects you were trying out.
+- General: resuming the last media at startup and checking for updates.
+- Notifications: whether messages go to the running screen reader or to a separate Windows voice. Braille messages need NVDA or JAWS and a braille display.
+- Library: turning off the Podcasts, Audio Books or Jukebox tab if you do not use it.
+Music recognition and some recording conversions need FFmpeg. It is not included; select your own ffmpeg.exe in Settings.'''),
+        ('Notification area', 'File, Hide to notification area hides the main window without closing it. Playback, recordings, downloads and the shortcuts that work everywhere continue. To bring it back press Windows+B, go to freeAudio Desktop and press Enter, or start the application again: the open window comes forward.'),
+        ('Sending feedback', '''Choose Send feedback in the Help menu. Enter the type, subject and message in one window, then choose Send. The technical details that will be added are shown exactly as sent; clear the check box to leave them out. What you listen to and your file paths are never added.
+The window tells you how the message is delivered. With GitHub, the completed form opens in your browser and is confirmed there; a GitHub account is needed and messages are public.
+If you close the window without sending, your text is kept for the next time.'''),
+        ('Updates', '''If checking at startup is on, a new version is announced once and an update button appears in the main window. Nothing is downloaded until you choose it. An installed copy downloads and installs the update and starts again; your settings are kept.
+A portable copy downloads the new ZIP file. Close the application, extract the ZIP and keep your existing data folder.
+The packages are not digitally signed. The download is checked against the published file, but that is not a publisher signature; Windows may show the publisher as unknown.'''),
+        ('Backup', 'File, Profile backup and restore writes settings, favourites, subscriptions, libraries, positions and bookmarks to a ZIP file. Recordings, downloaded files and account passwords are not included. A restore is applied the next time the application starts, after your current profile has been backed up.'),
+        ('Your data and uninstalling', '''An installed copy keeps settings and libraries in AppData\\Roaming\\freeAudioDesktop. A portable copy keeps them in the data folder next to the EXE; delete the folder to remove it.
+Uninstalling from Windows Settings removes the program files, shortcuts, settings, libraries, automatic backups and logs together. If it was installed for all users, this applies to every Windows account on the computer. No further steps are needed. If you will want your settings later, create a profile backup first and save it in another folder.
+Your own recordings and downloaded podcasts are your files; uninstalling does not touch them.'''),
+        ('Troubleshooting', '''- No sound: check the output device and volume in the Playback menu.
+- A shortcut does not work: check the list of unavailable shortcuts in Tools, Commands and shortcuts.
+- You missed a message: Tools, Notification history shows the latest ones.
+- A station does not open: it may be off the air; try another one.
+- If the problem continues, send feedback from the Help menu.'''),
     ],
 }
 
-GUIDES['tr'].extend([
-    ('Dinlemeye devam et', 'Ana penceredeki Dinlemeye devam et, geçmişinizdeki yarım kalan podcastleri ve sesli kitapları konumlarıyla listeler. Kitaplarda kütüphanenin son bölüm kaydı kullanılır. Konumları yenile düğmesi listeyi günceller. Enter seçili öğeyi sürdürür. İndirilen bölüm mevcutsa çevrimdışı dosya kullanılır; eksik dosya veya kitaplık kaydı ayrıca belirtilir.'),
-    ('Podcastleri düzenleme', 'İndirmelerde podcast grubunu ve dinlenmiş/dinlenmemiş süzgecini seçebilirsiniz. Bölüm tamamlanınca dinlendi olarak işaretlenir; bu durumu düğmeyle değiştirebilirsiniz. Eski indirmelerin podcast adı bilinmiyorsa Podcast adını düzenle düğmesini kullanın. Disk kullanımı yalnız listede bulunan, mevcut tamamlanmış dosyaları sayar. Grup adını değiştirmek dosyaları taşımaz.'),
-    ('Hızlı uyku zamanlayıcısı', 'Ana pencereden Uyku zamanlayıcısını açın. 15, 30 veya 60 dakikayı ya da 1–480 arasında başka bir süreyi seçin. Bir podcast veya sesli kitap çalarken bu bölümün sonunda seçeneğini de kullanabilirsiniz. Varsayılan işlem oynatmayı durdurmaktır; kayıtlar ve indirmeler sürer. Bilgisayarı kapat isteğe bağlıdır. Kapatmadan önce 60 saniyelik uyarı ve Zamanlayıcıyı iptal et düğmesi sunulur. Aktif kayıt/indirme, durdurma hatası veya kapatma hazırlığı sırasında yeniden oynatma kapatmayı iptal eder. Diğer uygulamalar zorla kapatılmaz. Hızlı zamanlayıcı yalnız bu oturum içindir; pencereyi kapatmak zamanlayıcıyı iptal etmez. Kütüphanenin takvimli zamanlayıcıları ayrı olarak korunur.'),
-    ('Pencere kısayolları', 'Ana pencere etkinken Ctrl+Shift ile şu tuşları kullanın: L kütüphane, C dinlemeye devam et, T uyku zamanlayıcısı, D indirmeler, H dinleme geçmişi, S ayarlar, K komutlar, N bildirim geçmişi, G dil, U güncelleme, B profil yedeği, Q çıkış. Ctrl+Shift+Sol/Sağ önceki/sonraki bölüme, Ctrl+Shift+F1 yardıma, Ctrl+Shift+F2 hakkında penceresine gider. Düğme adları kullanılabilir tuşları belirtir. Komutlar ve kısayollar içindeki Uygulama penceresi kısayolları grubundan değiştirin, boş bırakarak kapatın veya varsayılana dönün. Genel kısayollar ayrı gruptadır; kullanılamayanlar yeniden denenebilir.'),
-])
-GUIDES['en'].extend([
-    ('Continue listening', 'Continue Listening lists unfinished podcasts and audio books from your history with saved positions. Books use the latest library chapter. Refresh Positions updates the list; Enter resumes the selection. Existing downloaded episodes play offline. Missing files or library entries are identified.'),
-    ('Organizing podcasts', 'Filter downloads by podcast group and listened/unlistened status. Completed playback marks an episode listened; you can change the mark. Use Edit Podcast Name for older downloads with unknown metadata. Disk usage counts existing completed files still in the download list. Changing a group does not move files.'),
-    ('Quick sleep timer', 'Open Sleep Timer on the main window. Choose 15, 30, 60 or any duration from 1 to 480 minutes, or the end of the playing podcast episode or audio book chapter. Stop Playback is the default; independent recordings and downloads continue. Computer Shutdown is optional, with a full 60-second warning and Cancel Timer button. Active recording/downloads, playback stop failure or restarting playback during shutdown preparation cancels shutdown. Other applications are never force-closed. The quick timer is session-only; closing its window keeps it running. Existing calendar timers remain separate.'),
-    ('Application window shortcuts', 'While the main window is active, use Ctrl+Shift with L for library, C continue listening, T sleep timer, D downloads, H listening history, S settings, K commands, N notification history, G language, U updates, B profile backup and Q exit. Ctrl+Shift+Left/Right navigates episodes; Ctrl+Shift+F1 opens Help and Ctrl+Shift+F2 About. Button names show available keys. Change, disable or reset bindings in Commands and Shortcuts, Application Window Shortcuts. Global hotkeys remain separate and failed registrations can be retried.'),
-])
+NEWS = {
+    'tr': '''Arayüz
+- Bütün işlevler menü çubuğunda toplandı; ana pencerede yalnız oynatma denetimleri kaldı.
+- Ayarlar beş sayfaya ayrıldı. NVDA eklentisinden kalan seçenekler ve ifadeler kaldırıldı.
+- Uygulamanın kendi simgesi var.
 
-GUIDES['tr'].insert(2, ('Genel kısayollar', 'Temel bileşim Ctrl+Alt+Shift tuşlarıdır: R radyo, O podcast, L sesli kitap, U müzik kutusu, P oynat/duraklat, S durdur, E kayıt, I çalanın bilgisi, B yer imi. Yukarı ve aşağı ok ses düzeyini, sol ve sağ ok önceki/sonraki öğeyi değiştirir. J ve K canlı yayında geri/ileri gider. Hız için Ctrl+Alt+Shift+F7/F8, perde için Ctrl+Shift+F7/F8 kullanın. Komutlar ve kısayollar listesi tüm atamaları ve kullanılamama durumunu gösterir. Seçili komut Varsayılan kısayolu kullan düğmesiyle sıfırlanabilir. Eski özel atamalar korunur.'))
-GUIDES['en'].insert(2, ('Global shortcuts', 'Use Ctrl+Alt+Shift with R for radio, O for podcasts, L for audio books, U for jukebox, P for play/pause, S for stop, E for recording, I for current information and B for a bookmark. Up/Down changes volume, Left/Right navigates items and J/K rewinds/forwards live audio. Ctrl+Alt+Shift+F7/F8 changes speed; Ctrl+Shift+F7/F8 changes pitch. Commands and Shortcuts shows every binding and its availability. Use Default Shortcut restores the selected binding. Existing custom bindings are preserved.'))
+Yeni
+- Geri bildirim penceresi: bir kez yazın, ne gönderileceğini görün, gönderin.
+- Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
+- Yardım menüsünde güncel kısayol listesi ve yenilikler.
+- Dil değişince uygulama yeniden başlatmayı önerir.
 
-GUIDES['tr'].insert(3, ('Anlık radyo kaydı', 'Radyo veya Favoriler listesinde sağ tık, Uygulamalar tuşu ya da Shift+F10 ile menüyü açın. Dinlenen istasyonun anlık kaydını başlat o anda çalan radyoyu kaydeder. Başka bir liste öğesinin seçilmesi kayıt kaynağını değiştirmez. Ses verisi geldiğinde başladığı bildirilir. Aynı menüde Anlık kaydı durdur ile bitirin; dosyanın tam yolu bildirilir. Kayıt klasörünü aç ile dosyaya ulaşın. Dinleme durdurulsa veya başka istasyona geçilse de kayıt sürer. Her kayıt ayrı dosyaya yazılır.'))
-GUIDES['en'].insert(3, ('Instant radio recording', 'In Radio or Favourites, right-click or press the Applications key or Shift+F10. Start Instant Recording of Playing Station records the radio currently playing, regardless of the selected list item. Success is announced after audio data arrives. Use Stop Instant Recording in the same menu to save; the complete file path is announced. Open Recordings Folder opens the destination. Changing or stopping playback does not interrupt the independent recording. Every recording has its own file.'))
+Erişilebilirlik
+- Adı okunmayan liste ve düzenleme alanlarına ad verildi.
+- Aynı pencerede çakışan Alt kısayolları ayrıldı.
+- Ses efektleri listesi onay kutusu durumunu doğru bildirir; tekrarlanan duyurular kaldırıldı.
 
-GUIDES['tr'].insert(1, ('Çalmayı durdurma', 'Ana penceredeki Çalmayı durdur (F8) düğmesini kullanın. Başlangıçta son medya otomatik çalınıyorsa ilk odak bu düğmededir. Ana pencere ve kütüphanede F8, uygulama dışındayken Ctrl+Alt+Shift+S çalmayı durdurur. Bekleyen bağlantı da iptal edilir; bağımsız radyo kayıtları devam eder. Duraklat/sürdür düğmesi çalan medyayı duraklatır veya sürdürür.'))
-GUIDES['en'].insert(1, ('Stopping playback', 'Use Stop Playback (F8) on the main window. It receives initial focus when startup resume is enabled. F8 in the main window or library, or Ctrl+Alt+Shift+S outside the application, stops playback and cancels pending connections. Independent radio recordings continue. Pause / Resume controls the current media.'))
-GUIDES['tr'].append(('Uygulama içinden güncelleme', 'Güncellemeleri denetle yeni sürümü indirme seçeneklerini açar. Kurulu sürüm indir ve kur ile doğrulanmış kurulumu çalıştırır ve yeniden açılır. İndirme iptal edilebilir. Ayarlar korunur; yeni sürüm ilk açılışta profil yedeği alır. Taşınabilir sürüm ZIP indirir: uygulamayı kapatıp yeni ZIP dosyasını açarken data klasörünüzü koruyun. Paketler henüz dijital imzalı değildir; özet doğrulaması yayıncı imzası değildir.'))
-GUIDES['en'].append(('In-app updates', 'Check for Updates offers download choices. Installed copies can download, verify, install and restart. Downloads can be cancelled. Settings are preserved and the new version backs up the profile on first launch. Portable copies download a ZIP: close the application and preserve your data folder when extracting it. Packages are currently unsigned; checksum verification is not a publisher signature.'))
+Düzeltmeler
+- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
+- İndirmeler, geçmiş veya uyku zamanlayıcısı açıkken çıkınca oluşabilen çökme giderildi.
+- Ayarlarda İptal, denenen ses efektlerini geri alır.
+- Kaldırma; ayarları, kitaplıkları ve günlükleri de siler. Kayıtlarınıza dokunmaz.''',
+    'en': '''Interface
+- Every command is now in a menu bar; the main window keeps only the playback controls.
+- Settings is divided into five pages. Options and wording left over from the NVDA add-on are gone.
+- The application has its own icon.
 
-GUIDES['tr'].insert(2, ('Durdurduktan sonra yeniden oynatma', 'Durdur veya F8 sonrasında son dinleneni yeniden açmak için ana penceredeki Oynat / duraklat / sürdür düğmesine Tab ile gelin ve Boşluk ya da Enter tuşuna basın. Çalma sırasında bu düğme duraklatır, duraklatılmış medyayı sürdürür. Kayıtlı son medya yoksa önce kütüphaneden seçim yapın. Genel kısayolların çift ve üç basış ayarları bu düğmeyi etkilemez.'))
-GUIDES['en'].insert(2, ('Playing again after Stop', 'After Stop or F8, use Tab to focus Play / pause / resume on the main window and press Space or Enter to restart the last saved media. The same button pauses playing media or resumes paused media. If there is no saved media, choose an item in the library first. Global hotkey double/triple-press settings do not affect this button.'))
+New
+- Feedback window: write once, see what is sent, and send it.
+- Hide to the notification area. Starting the application again brings the open window forward.
+- A current shortcut list and release news in the Help menu.
+- The application offers to restart after a language change.
 
-# Replace obsolete transport instructions while keeping the rest of the guide.
-for language, titles in [('tr', {'Çalmayı durdurma', 'Durdurduktan sonra yeniden oynatma'}), ('en', {'Stopping playback', 'Playing again after Stop'})]:
-    GUIDES[language] = [(title, body) for title, body in GUIDES[language] if title not in titles]
-GUIDES['tr'].insert(1, ('Odağı değiştirmeden oynatma', 'Ana pencere ve kütüphanede F8 çalmayı veya bekleyen bağlantıyı durdurur. İkinci F8 son dinleneni yeniden açar. Aynı düğme Oynatmayı durdur (F8) ve Son dinleneni oynat (F8) arasında etiket değiştirir; Boşluk veya Enter ile odağı değiştirmeden kullanılır. Durdurma sürerken ikinci basış yeniden oynatmayı sıraya alır; üçüncü basış iptal eder. Tuşu basılı tutmak geçişleri tekrarlamaz. Genel Ctrl+Alt+Shift+S yalnız durdurur. Ayrı Oynat / duraklat / sürdür düğmesi duraklatılmış medyayı sürdürür. Bağımsız kayıtlar devam eder.'))
-GUIDES['en'].insert(1, ('Playback without moving focus', 'F8 in the main window and library stops playback or a pending connection; a second F8 plays the last saved media. The same button changes between Stop Playback (F8) and Play Last Media (F8), keeping focus for Space or Enter. A second press during a slow stop queues playback and a third cancels that request. Holding F8 does not repeat the toggle. Ctrl+Alt+Shift+S remains stop-only. The separate Play / Pause / Resume button resumes paused media. Independent recordings continue.'))
+Accessibility
+- Lists and edit fields that had no spoken name now have one.
+- Alt shortcuts that clashed within a window are now separate.
+- The audio effects list reports its check boxes correctly, and repeated announcements are gone.
 
-GUIDES['tr'].append(('Başlangıçta yeni sürüm bildirimi', 'Başlangıçta güncellemeleri otomatik denetle seçeneği açıkken uygulama açıldıktan yaklaşık 5 saniye sonra arka planda denetim yapılır. Yeni sürüm ekran okuyucuya bir kez bildirilir ve ana pencerenin güncelleme düğmesinde sürüm numarasıyla görünür. Odak ve çalma korunur. Düğme indirme/kurulum seçeneklerini açar; siz seçmeden dosya indirilmez veya kurulmaz. İnternet yoksa ya da yeni sürüm bulunmazsa başlangıçta ileti verilmez.'))
-GUIDES['en'].append(('New-release notice on startup', 'With automatic startup checks enabled, a background check starts after about five seconds. A new version is announced once and appears on the main window update button. Focus and playback are preserved. The button opens download/install options; nothing downloads or installs without your choice. Offline or up-to-date startups remain quiet.'))
+Fixes
+- Windows voices were not listed in Settings; fixed.
+- Fixed a crash that could occur when exiting with downloads, history or the sleep timer open.
+- Cancel in Settings reverts audio effects you tried.
+- Uninstalling also removes settings, libraries and logs. It does not touch your recordings.''',
+}
 
-GUIDES['tr'].insert(2, ('Ana pencereden ses düzeyi', 'Kütüphane kapalıyken de F5 sesi 5 puan azaltır, F6 artırır. Oynatma grubundaki Sesi azalt ve Sesi artır düğmeleri aynı işi yapar. Ses düzeyi (%) alanında ok tuşlarını kullanın veya sayı yazıp Enter ile uygulayın. Kütüphane ve genel kısayollardan değişen ses düzeyi burada da görünür. Sayı yazarken otomatik güncelleme yazıyı değiştirmez. Önceden var olan 0–200 aralığı korunur; 100 üzeri yükseltmedir ve yeniden açılışta tercih 100 ile sınırlıdır.'))
-GUIDES['en'].insert(2, ('Volume on the main window', 'F5 lowers volume by five and F6 raises it, even with the library closed. Decrease Volume and Increase Volume do the same. Use arrows in Volume (%) or type a number and press Enter. Changes from the library and global hotkeys stay synchronized without replacing active text edits. The existing 0–200 range remains; values above 100 amplify sound and the saved startup preference is capped at 100.'))
 
-GUIDES['tr'].append(('Program Files ve kullanıcıya özel kurulum', 'Yeni kurulumda Tüm kullanıcılar önerilir ve Program Files kullanılır; Windows yönetici izni gerekir. Yalnız bu kullanıcı LocalAppData/Programs kullanır. Güncellemeler mevcut kapsamı ve konumu korur. Kapsamı değiştirmek için eski uygulamayı kaldırıp yeniden kurun; Roaming içindeki ayarlar ve kitaplıklar silinmez. Her Windows kullanıcısının verileri yine kendi AppData/Roaming/freeAudioDesktop klasöründedir.'))
-GUIDES['en'].append(('Program Files and current-user setup', 'New setup recommends All Users in Program Files and requests Windows elevation. Current User uses LocalAppData/Programs. Updates retain the installed scope and directory. To change scope, uninstall the old application first; Roaming settings and libraries are not deleted. Every Windows user retains a separate profile in AppData/Roaming/freeAudioDesktop.'))
+def news_text(language):
+    return NEWS['tr' if language == 'tr' else 'en']
 
-GUIDES['tr'].append(('Podcast bölümü indirme', 'Bölüm önizleme veya abone olunan bölüm listesinde İçerik tuşu ya da Shift+F10 ile menüyü açıp Bölümü indir seçeneğini kullanın. Önizleme listesinden indirmek için abone olmak gerekmez. Dosya kayıt klasörüne kaydedilir; tamamlanınca tam yolu bildirilir.'))
-GUIDES['en'].append(('Download podcast episodes', 'In the episode preview or subscribed episode list, press the Applications key or Shift+F10 and choose Download Episode. Preview downloads do not require a subscription. Files are saved in the recordings folder; the full path is announced on completion.'))
 
-from .credits import credits_text
-GUIDES['tr'].extend([
-    ('İndirmeler ve çevrimdışı podcastler', 'Ana penceredeki İndirmeler ve çevrimdışı podcastler düğmesi, indirme kuyruğunu ve kaydedilen bölümleri açar. İndirmeler, bölüm listelerindeki İçerik tuşu veya Shift+F10 menüsünden başlatılır. Aynı anda iki bölüm indirilir. Listede oklarla seçim yapıp Tab ile ilerlemeyi bildir, iptal, yeniden dene, klasörü aç ve sil düğmelerine ulaşabilirsiniz. İndirilen bölümler süzgeci yalnız tamamlanmış indirmeleri gösterir. Listeden kaldır dosyayı korur; dosyayı sil ayrıca onay ister. Pencere kapatılsa da indirmeler sürer. Uygulamadan çıkışta aktif indirmeler için onay istenir; sonraki açılışta yeniden deneyebilirsiniz. Mevcut eski dosyalar otomatik olarak silinmez veya değiştirilmez.'),
-    ('Dinleme geçmişi', 'Ana penceredeki Dinleme geçmişi düğmesi son 200 farklı medyayı gösterir. Seçili medyayı oynat düğmesiyle yeniden açabilirsiniz. Podcast ve kitapların konumları mevcut konum kaydıyla devam eder. GETEM için hesabınızın açık olması ve kitabın kitaplığınızda bulunması gerekir. Geçmişi temizlemek dosyaları silmez. Bu pencerelerde de F5/F6 ses düzeyini, F8 oynatmayı yönetir.'),
-    ('Emek ve teşekkür', credits_text('tr'))])
-GUIDES['en'].extend([
-    ('Downloads and offline podcasts', 'Open Downloads and offline podcasts from the main window. Start downloads from either episode list with the Applications key or Shift+F10. Two episodes download at a time. Use arrow keys to select and Tab to reach read progress, cancel, retry, open folder and delete. The Downloaded episodes filter shows completed downloads. Remove from list keeps the file; Delete downloaded file asks for confirmation. Closing this window keeps downloads running. Exiting the application asks to cancel active downloads; retry them after restarting. Existing files are never automatically deleted or replaced.'),
-    ('Listening history', 'Listening history shows the last 200 different media items. Select Play selected media to reopen one. Podcasts and audio books use the existing saved listening positions. GETEM requires an authenticated account and the book in your library. Clearing history keeps media files. F5/F6 control volume and F8 controls playback in these windows too.'),
-    ('Credits and thanks', credits_text('en'))])
+def shortcut_list(language, shortcuts, shortcut_text):
+    """The assignments in effect now, unlike the defaults printed in the guide."""
+    language = 'tr' if language == 'tr' else 'en'
+    titles = {'tr': ('Ana pencere', 'Her yerde', 'Kütüphane penceresi'),
+              'en': ('Main window', 'Everywhere', 'Library window')}[language]
 
-GUIDES['tr'].append(('Kayıt klasörü', 'Ayarlarda Kayıt klasörü alanına D:\\Kayıtlar gibi tam bir yol yazın veya Gözat ile seçip Tamam düğmesine basın. Yeni kayıtlar ve podcast indirmeleri bu dizine yazılır. Tırnaklı kopyalanan yollar kabul edilir. Geçersiz veya kullanılamayan dizinde başka bir klasöre geçilmez; hata bildirilir. Planlı kayıtta ayrıca özel dizin seçildiyse o dizin kullanılır. Açık bir kayıt veya başlatılmış indirme mevcut hedefine devam eder; yeni işlemler yeni dizini kullanır. Yeniden denenen podcast indirmesi güncel dizini kullanır. Eski dosyalar kendi konumlarında kalır. Boş alan Windows Belgeler klasöründeki freeAudio Recordings dizinini kullanır.'))
-GUIDES['en'].append(('Recordings folder', 'In Settings, enter an absolute path such as D:\\Recordings or choose Browse, then select OK. New recordings and podcast downloads use this folder. Quoted paths are accepted. Invalid or unavailable destinations produce an error instead of falling back to another folder. An explicit per-schedule folder takes precedence. Active recordings and downloads keep their existing destinations; new operations use the new folder. Retried podcast downloads use the current folder. Existing files stay where they are. An empty setting uses freeAudio Recordings in the Windows Documents folder.'))
+    def assigned(names):
+        return [(shortcut_text(name), shortcuts.commands[name][0]) for name in names if shortcut_text(name)]
+    groups = (MAIN_KEYS[language] + assigned(shortcuts.command_names(local=True)),
+              assigned(shortcuts.command_names() + shortcuts.command_names(library=True)),
+              LIBRARY_KEYS[language])
+    return '\n\n'.join(title + '\n' + '\n'.join(key + ': ' + text for key, text in rows)
+                       for title, rows in zip(titles, groups) if rows)
 
-GUIDES['tr'].append(('Görünür oynatma ve kayıt kontrolleri', 'Ana penceredeki Radyo kaydını başlat / durdur düğmesi, çalan canlı radyoyu kaydeder. Düğmenin altında size atanmış kayıt kısayolu gösterilir. Kayıt, oynatmadan bağımsızdır; yayını durdursanız veya başka medya açsanız da bu düğmeyle kaydı durdurabilirsiniz. Önceki bölüm / Sonraki bölüm düğmeleri ana pencerede, Podcast ve Sesli Kitaplar sekmelerinde bulunur; dinlenen bölümden hareket eder ve kitaplar arasında atlamaz. İlk veya son bölümde bilgi verilir. Çevrimdışı podcastlerde indirilenler listesinin sırası kullanılır. Komutlar ve kısayollar penceresinde Uygulama komutları ile Favori ve kitaplık öğelerinin kısayolları ayrı gruplardır. Örneğin bir favorinin adını taşıyan oynatma komutu otomatik oluşturulur; Kısayol yok ifadesi yalnız tuş atanmadığını belirtir. Güncelleme penceresinde yeni sürümün notları okunabilir; yüklenemese de indirme işlemi kullanılabilir.'))
-GUIDES['en'].append(('Visible playback and recording controls', 'The main window Start / stop radio recording button records the playing live radio. Your recording shortcut is shown below it. Recording is independent of playback and can be stopped here even after changing media. Previous / next episode or chapter buttons appear on the main window and in the Podcast and Audio Books tabs. They follow the playing item, do not skip to a different book, and report the first/last boundary. Offline podcasts follow the downloaded list order. Commands and shortcuts separates Application commands from Favourite and library item shortcuts; a named favourite playback command is generated automatically and No shortcut only means no key is assigned. The update window displays release notes; downloads remain available if notes cannot load.'))
+
+def _body_html(body, language):
+    turkish = language == 'tr'
+    tags = {'list': ('<ul>', '</ul>'),
+            'table': ('<table><thead><tr><th scope="col">' + ('Tuş' if turkish else 'Key') +
+                      '</th><th scope="col">' + ('İşlev' if turkish else 'Action') +
+                      '</th></tr></thead><tbody>', '</tbody></table>')}
+    output, kind = [], None
+    for line in body.splitlines() + [None]:
+        new = (None if line is None else 'list' if line.startswith('- ')
+               else 'table' if ' | ' in line else 'text')
+        if new != kind:
+            if kind in tags:
+                output.append(tags[kind][1])
+            if new in tags:
+                output.append(tags[new][0])
+        kind = new
+        if new == 'list':
+            output.append('<li>' + html.escape(line[2:]) + '</li>')
+        elif new == 'table':
+            key, text = line.split(' | ', 1)
+            output.append('<tr><th scope="row"><kbd>' + html.escape(key) + '</kbd></th><td>' +
+                          html.escape(text) + '</td></tr>')
+        elif new == 'text' and line:
+            output.append('<p>' + html.escape(line) + '</p>')
+    return ''.join(output)
+
+
+def guide_html(language, version):
+    turkish = language == 'tr'
+    sections = GUIDES[language] + [
+        (('Yenilikler: ' if turkish else 'What’s new: ') + version, news_text(language)),
+        ('Hakkında' if turkish else 'About', credits_text(language, version))]
+    title = 'freeAudio Desktop ' + version + (' yardımı' if turkish else ' help')
+    navigation = ('<nav aria-labelledby="contents"><h2 id="contents">' + ('İçindekiler' if turkish else 'Contents') +
+                  '</h2><ul>' + ''.join('<li><a href="#s%d">%s</a></li>' % (index, html.escape(name))
+                                        for index, (name, text) in enumerate(sections)) + '</ul></nav>')
+    body = ''.join('<section><h2 id="s%d" tabindex="-1">%s</h2>%s</section>' %
+                   (index, html.escape(name), _body_html(text, language))
+                   for index, (name, text) in enumerate(sections))
+    return ('<!doctype html>\n<html lang="' + language + '"><head><meta charset="utf-8"><title>' + title + '</title>'
+            '<meta name="viewport" content="width=device-width,initial-scale=1"><style>'
+            ':root{color-scheme:light dark}body{font:1.1rem/1.6 system-ui,sans-serif;max-width:75ch;margin:2rem auto;padding:1rem}'
+            'table{border-collapse:collapse;width:100%}th,td{border:1px solid;padding:.4rem .6rem;text-align:left;vertical-align:top}'
+            'tbody th{font-weight:normal;width:38%}kbd{font:inherit;font-weight:600}section{margin-block:2rem}'
+            ':focus-visible{outline:3px solid;outline-offset:2px}</style></head>'
+            '<body><main><h1>' + title + '</h1>' + navigation + body + '</main></body></html>\n')
