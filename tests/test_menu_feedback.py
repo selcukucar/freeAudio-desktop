@@ -91,8 +91,17 @@ class WindowTests(unittest.TestCase):
             window.Close(); wx.Yield()
             window = feedback.FeedbackDialog(frame, ('', ''))
             self.assertEqual((window.subject.GetValue(), window.message.GetValue()), ('Konu', 'İleti'))
+            # The user learns about GitHub first, on the window, the button and a question.
+            self.assertIs(window.GetChildren()[0], window.notice)
+            self.assertIn('GitHub', window.notice.GetLabel())
+            self.assertIn('GitHub', window.send.GetLabel())
             with patch('desktop.feedback.webbrowser.open', return_value=True) as browser:
-                window.on_send(None)
+                with patch('desktop.feedback.wx.MessageBox', return_value=wx.CANCEL) as question:
+                    window.on_send(None)
+                self.assertIn('GitHub', question.call_args.args[0])
+                browser.assert_not_called()
+                with patch('desktop.feedback.wx.MessageBox', return_value=wx.OK):
+                    window.on_send(None)
             self.assertTrue(browser.call_args.args[0].startswith('https://github.com/'))
             self.assertEqual(window.message.GetValue(), 'İleti')  # Not lost if GitHub is abandoned.
             window.subject.Clear(); window.message.Clear()
@@ -108,6 +117,7 @@ class WindowTests(unittest.TestCase):
         try:
             for error in (OSError('offline'), None):
                 window = feedback.FeedbackDialog(frame, ('https://example.org/f', ''))
+                self.assertNotIn('GitHub', window.notice.GetLabel() + window.send.GetLabel())
                 window.subject.SetValue('S'); window.message.SetValue('M')
                 queued = []
                 with patch('desktop.feedback.post_feedback', side_effect=error) as post, patch(

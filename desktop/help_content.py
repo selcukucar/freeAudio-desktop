@@ -131,8 +131,8 @@ Bilgisayarı kapat seçilirse 60 saniye önce uyarı verilir ve iptal edebilirsi
 - Kütüphane: kullanmadığınız Podcast, Sesli Kitaplar veya Müzik Kutusu sekmelerini kapatma.
 Müzik tanıma ve bazı kayıt dönüştürmeleri için FFmpeg gerekir. Uygulamayla birlikte gelmez; ffmpeg.exe dosyanızı Ayarlar’dan seçin.'''),
         ('Bildirim alanı', 'Dosya menüsündeki Bildirim alanına gizle ana pencereyi kapatmadan gizler; çalma, kayıt, indirme ve her yerde çalışan kısayollar sürer. Geri getirmek için Windows+B ile bildirim alanına gidip freeAudio Desktop üzerinde Enter’a basın veya uygulamayı yeniden başlatın: açık olan pencere öne gelir.'),
-        ('Geri bildirim gönderme', '''Yardım menüsünden Geri bildirim gönder’i seçin. Türü, konuyu ve iletinizi tek pencerede yazın, ardından Gönder’e basın. Eklenecek teknik bilgiler pencerede aynen gösterilir; istemezseniz onay kutusunu kaldırın. Dinledikleriniz ve dosya yollarınız eklenmez.
-İletinin nasıl gideceği pencerede yazar. GitHub üzerinden gönderimde doldurulmuş form tarayıcınızda açılır ve orada onaylanır; GitHub hesabı gerekir, iletiler herkese açıktır.
+        ('Geri bildirim gönderme', '''Yardım menüsünden Geri bildirim gönder’i seçin. Türü, konuyu ve iletinizi tek pencerede yazın. Eklenecek teknik bilgiler pencerede aynen gösterilir; istemezseniz onay kutusunu kaldırın. Dinledikleriniz ve dosya yollarınız eklenmez.
+İletiniz bu pencereden gönderilmez. GitHub’da devam et düğmesi, onayınızı aldıktan sonra tarayıcınızda doldurulmuş bir GitHub sayfası açar. GitHub’da oturum açıp formu orada gönderin. GitHub hesabı gerekir ve iletiler herkese açıktır.
 Pencereyi göndermeden kapatırsanız yazdıklarınız bir sonraki açılışa kadar saklanır.'''),
         ('Güncelleme', '''Açılışta denetim seçiliyse yeni sürüm bir kez bildirilir ve ana pencerede güncelleme düğmesi görünür. Siz seçmeden hiçbir şey indirilmez. Kurulu sürüm, güncellemeyi indirip kurar ve yeniden açılır; ayarlarınız korunur.
 Taşınabilir sürümde yeni ZIP dosyası indirilir. Uygulamayı kapatın, ZIP’i açın ve eski data klasörünüzü koruyun.
@@ -191,8 +191,8 @@ If you choose to shut down the computer, you are warned 60 seconds before and ca
 - Library: turning off the Podcasts, Audio Books or Jukebox tab if you do not use it.
 Music recognition and some recording conversions need FFmpeg. It is not included; select your own ffmpeg.exe in Settings.'''),
         ('Notification area', 'File, Hide to notification area hides the main window without closing it. Playback, recordings, downloads and the shortcuts that work everywhere continue. To bring it back press Windows+B, go to freeAudio Desktop and press Enter, or start the application again: the open window comes forward.'),
-        ('Sending feedback', '''Choose Send feedback in the Help menu. Enter the type, subject and message in one window, then choose Send. The technical details that will be added are shown exactly as sent; clear the check box to leave them out. What you listen to and your file paths are never added.
-The window tells you how the message is delivered. With GitHub, the completed form opens in your browser and is confirmed there; a GitHub account is needed and messages are public.
+        ('Sending feedback', '''Choose Send feedback in the Help menu. Enter the type, subject and message in one window. The technical details that will be added are shown exactly as sent; clear the check box to leave them out. What you listen to and your file paths are never added.
+Your message is not sent from this window. Continue on GitHub asks you to confirm, then opens a GitHub page in your browser, already filled in. Sign in to GitHub and submit the form there. A GitHub account is needed and messages are public.
 If you close the window without sending, your text is kept for the next time.'''),
         ('Updates', '''If checking at startup is on, a new version is announced once and an update button appears in the main window. Nothing is downloaded until you choose it. An installed copy downloads and installs the update and starts again; your settings are kept.
 A portable copy downloads the new ZIP file. Close the application, extract the ZIP and keep your existing data folder.
@@ -216,7 +216,7 @@ NEWS = {
 - Uygulamanın kendi simgesi var.
 
 Yeni
-- Geri bildirim penceresi: bir kez yazın, ne gönderileceğini görün, gönderin.
+- Geri bildirim penceresi: iletinizi yazın, ne ekleneceğini görün, GitHub’da gönderin. GitHub sayfasının açılacağı önceden bildirilir.
 - Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
 - Yardım menüsünde güncel kısayol listesi ve yenilikler.
 - Dil değişince uygulama yeniden başlatmayı önerir.
@@ -237,7 +237,7 @@ Düzeltmeler
 - The application has its own icon.
 
 New
-- Feedback window: write once, see what is sent, and send it.
+- Feedback window: write your message, see what is added, and submit it on GitHub. You are told before the GitHub page opens.
 - Hide to the notification area. Starting the application again brings the open window forward.
 - A current shortcut list and release news in the Help menu.
 - The application offers to restart after a language change.

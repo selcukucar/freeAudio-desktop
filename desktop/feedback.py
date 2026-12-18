@@ -3,7 +3,9 @@
 Delivery is configured in release-channel.json:
   feedback_url    HTTPS address that accepts a JSON POST; sent inside the window.
   feedback_email  Optional address; adds an e-mail button.
-Without feedback_url the prefilled public GitHub form is used.
+Without feedback_url the prefilled public GitHub form is used. The window then
+says so before the first field, the button is not called Send, and the browser
+opens only after a confirmation.
 """
 import json
 import logging
@@ -102,6 +104,12 @@ class FeedbackDialog(wx.Dialog):
         def caption(label):
             outer.Add(wx.StaticText(self, label=_(label)), 0, wx.LEFT | wx.RIGHT | wx.TOP, 12)
 
+        # Read before anything is written: where the message goes.
+        self.notice = wx.StaticText(self, label=_(
+            'Your message is sent directly to the developer.' if self.url else
+            'Your message is not sent from this window. A GitHub page opens in your browser, already filled in, and you send it there. You need a GitHub account, and messages are public.'))
+        self.notice.Wrap(640)
+        outer.Add(self.notice, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.TOP, 12)
         caption('&Type of feedback')
         self.kind = labelled('&Type of feedback', wx.Choice(self, choices=[_(label) for key, label in KINDS]))
         self.kind.SetSelection(0)
@@ -126,13 +134,8 @@ class FeedbackDialog(wx.Dialog):
         self.details = labelled('Technical details', wx.TextCtrl(
             self, value=self.details_text, style=wx.TE_MULTILINE | wx.TE_READONLY, size=(-1, 85)))
         self.include.Bind(wx.EVT_CHECKBOX, lambda event: self.details.Enable(self.include.GetValue()))
-        hint = wx.StaticText(self, label=_(
-            'Your message is sent directly to the developer.' if self.url else
-            'Send opens the completed form on GitHub; confirm it there. A GitHub account is needed and messages are public.'))
-        hint.Wrap(640)
-        outer.Add(hint, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 12)
         row = wx.WrapSizer(wx.HORIZONTAL, flags=wx.REMOVE_LEADING_SPACES)
-        self.send = wx.Button(self, label=_('&Send'))
+        self.send = wx.Button(self, label=_('&Send' if self.url else 'Continue on &GitHub...'))
         self.send.Bind(wx.EVT_BUTTON, self.on_send)
         buttons = [self.send]
         if self.email:
@@ -191,6 +194,9 @@ class FeedbackDialog(wx.Dialog):
 
     def open_github(self, subject, body):
         _ = self._
+        if wx.MessageBox(_('A GitHub page will now open in your browser with your message filled in. Nothing is sent until you sign in to GitHub and submit the form there. The message will be public. Continue?'),
+                         _('Send feedback'), wx.OK | wx.CANCEL | wx.ICON_INFORMATION, self) != wx.OK:
+            return
         url, complete = github_url(self.repository, subject, body)
         if not complete and not self.copy_text(body):
             self.frame.notifications.message(_('The clipboard is in use. Please try again.'))
@@ -199,8 +205,8 @@ class FeedbackDialog(wx.Dialog):
             self.frame.notifications.message(_('The browser could not be opened. Use Copy message instead.'))
             return
         self.frame.notifications.message(_(
-            'The completed form opened in your browser. Confirm it there.' if complete else
-            'The form opened in your browser. Your message is long, so it was copied; paste it into the description.'))
+            'The GitHub page opened in your browser. Your message is not sent yet; submit the form there.' if complete else
+            'The GitHub page opened in your browser. Your message is long, so it was copied. Paste it into the description, then submit the form; it is not sent yet.'))
 
     def on_mail(self, event):
         content = self.content()

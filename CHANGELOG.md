@@ -8,7 +8,7 @@ Sürüm numaraları artık yıl ve ayı gösterir. / Version numbers now show th
 - Uygulamanın kendi simgesi var.
 
 ### Yeni
-- Geri bildirim penceresi: bir kez yazın, ne gönderileceğini görün, gönderin.
+- Geri bildirim penceresi: iletinizi yazın, ne ekleneceğini görün, GitHub’da gönderin. GitHub sayfasının açılacağı önceden bildirilir.
 - Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
 - Yardım menüsünde güncel kısayol listesi ve yenilikler.
 - Dil değişince uygulama yeniden başlatmayı önerir.
@@ -32,7 +32,7 @@ Sürüm numaraları artık yıl ve ayı gösterir. / Version numbers now show th
 - The application has its own icon.
 
 ### New
-- Feedback window: write once, see what is sent, and send it.
+- Feedback window: write your message, see what is added, and submit it on GitHub. You are told before the GitHub page opens.
 - Hide to the notification area. Starting the application again brings the open window forward.
 - A current shortcut list and release news in the Help menu.
 - The application offers to restart after a language change.

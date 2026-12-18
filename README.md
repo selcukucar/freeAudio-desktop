@@ -59,7 +59,7 @@ Kurulu sürüm ayarları ve kitaplıkları `%APPDATA%\freeAudioDesktop` klasör�
 
 ### Geri bildirim
 
-Uygulamada Yardım, Geri bildirim gönder seçeneğini kullanın veya [GitHub’da kayıt açın](https://github.com/selcukucar/freeAudio-desktop/issues).
+Uygulamada Yardım, Geri bildirim gönder seçeneğini kullanın. İletiniz doldurulmuş bir GitHub sayfasında açılır ve orada gönderilir; GitHub hesabı gerekir, iletiler herkese açıktır. Doğrudan [GitHub’da da kayıt açabilirsiniz](https://github.com/selcukucar/freeAudio-desktop/issues).
 
 ## English
 
@@ -75,7 +75,7 @@ The main window has the playback controls; everything else is in the menu bar (p
 
 **Uninstalling leaves nothing behind:** program files, shortcuts, settings, libraries, automatic backups and logs are removed together, for every Windows account if it was installed for all users. Your recordings and downloaded podcasts are kept. To keep your settings, create a profile backup from the File menu first. Versions up to 2.2.1 do not delete settings when uninstalled; update to 2026.12 first.
 
-The packages are not digitally signed, so Windows may show the publisher as unknown. Music recognition and some MP3 conversions need your own copy of FFmpeg. Send feedback from the Help menu or [open an issue](https://github.com/selcukucar/freeAudio-desktop/issues).
+The packages are not digitally signed, so Windows may show the publisher as unknown. Music recognition and some MP3 conversions need your own copy of FFmpeg. Send feedback from the Help menu, which opens a filled-in GitHub page to submit (a GitHub account is needed and messages are public), or [open an issue](https://github.com/selcukucar/freeAudio-desktop/issues).
 
 ## Geliştirme / Development
 
