@@ -78,7 +78,15 @@ class AnnouncementTests(unittest.TestCase):
 class WindowTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        cls.owns_app = wx.GetApp() is None
         cls.app = wx.GetApp() or wx.App(False)
+
+    @classmethod
+    def tearDownClass(cls):
+        # An application left to interpreter shutdown crashes the test process.
+        if cls.owns_app:
+            cls.app.Destroy()
+
     build_frame = test_main_volume.NativeMainViewTests.build_frame
     cleanup = test_main_volume.NativeMainViewTests.cleanup
 
