@@ -27,7 +27,7 @@ class UpdateOptionsDialog(wx.Dialog):
         def work():
             try:
                 from .updates import release_notes
-                notes=release_notes(repository,version) or translate('No release notes were provided.')
+                notes=release_notes(repository,version,parent.settings['desktop'].get('language','tr')) or translate('No release notes were provided.')
             except Exception:
                 logging.exception('Could not load release notes')
                 notes=translate('Release notes could not be loaded. Download options remain available.')

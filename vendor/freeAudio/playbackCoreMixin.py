@@ -30,7 +30,7 @@ _tr = globals()["_"]
 _ = _tr
 del _tr
 
-from . import _notify, _notifications_muted
+from . import _notify
 from . import getem
 from . import gutenberg_audiobooks
 from . import jukebox
@@ -1352,8 +1352,7 @@ class PlaybackCoreMixin:
 			# here rather than bounced back to the thread we just moved off of.
 			self._start_playing(url, name, url_resolved, station)
 			if announce:
-				if not _notifications_muted():
-					wx.CallAfter(ui.message, name)
+				wx.CallAfter(_notify, name, 'playback')
 
 		threading.Thread(
 			target=_apply_profile_and_play, daemon=True, name="freeAudio-play-station"

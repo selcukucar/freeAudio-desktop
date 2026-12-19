@@ -1,54 +1,72 @@
-# 2026.12
+# 2026.12.1
 
-Sürüm numaraları artık yıl ve ayı gösterir. / Version numbers now show the year and month.
+## Türkçe
 
-### Arayüz
-- Bütün işlevler menü çubuğunda toplandı; ana pencerede yalnız oynatma denetimleri kaldı.
-- Ayarlar beş sayfaya ayrıldı. NVDA eklentisinden kalan seçenekler ve ifadeler kaldırıldı.
-- Uygulamanın kendi simgesi var.
+Sürüm numaraları artık yıl ve ayı gösterir.
 
-### Yeni
-- Geri bildirim penceresi: iletinizi yazın, ne ekleneceğini görün, GitHub’da gönderin. GitHub sayfasının açılacağı önceden bildirilir.
-- Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
-- Yardım menüsünde güncel kısayol listesi ve yenilikler.
-- Dil değişince uygulama yeniden başlatmayı önerir.
+### Ana pencere ve menüler
+- Bütün işlevler menü çubuğunda toplandı. Ana pencerede Tab ile yalnız o anda işe yarayan birkaç denetime uğrarsınız.
+- Favori istasyonlarınız uygulama açılır açılmaz ana pencerede listelenir; okla seçip Enter ile çalın. Ayarlar’ın Genel bölümünden kapatılabilir.
+- Uygulamanın kendi simgesi var. Bildirim alanına gizlenebilir; yeniden başlatınca açık pencere öne gelir.
+- Pencere işlevlerine Ctrl+Shift kısayolları geldi; Komutlar ve kısayollar penceresinden değiştirilir.
 
-### Erişilebilirlik
-- Adı okunmayan liste ve düzenleme alanlarına ad verildi.
-- Aynı pencerede çakışan Alt kısayolları ayrıldı.
-- Ses efektleri listesi onay kutusu durumunu doğru bildirir; tekrarlanan duyurular kaldırıldı.
+### Ayarlar ve erişilebilirlik
+- Hangi iletileri duyacağınızı seçebilirsiniz: oynatma, ses düzeyi, kayıt, indirme, arama, listeler, uyku zamanlayıcısı ve ek açıklamalar. Hatalar her zaman okunur.
+- Uygulama daha az konuşur: durdurunca tek ileti verir, kaydın sürdüğünü yalnız gerçekten kayıt varken söyler.
+- Ayarlar, kategori listesiyle açılır. Bir şey değişince Uygula düğmesi çıkar; pencereyi kapatmadan kaydeder ve kategorilere döner.
+- NVDA eklentisinden kalan seçenekler kaldırıldı. Adı okunmayan alanlara ad verildi, çakışan Alt kısayolları ayrıldı.
+
+### Dinleme ve indirme
+- Dinlemeye devam et, yarım kalan podcast ve kitapları konumlarıyla listeler.
+- İndirmeler podcast adına ve dinlenme durumuna göre süzülür; disk kullanımı gösterilir.
+- Uyku zamanlayıcısı süreyle veya bölüm sonunda durdurur; isterseniz bilgisayarı da kapatır.
+
+### Yardım ve güncelleme
+- Yenilikler güncellemeden önce ve güncelledikten sonraki ilk açılışta kendi dilinizde gösterilir.
+- Yardım baştan yazıldı; güncel kısayol listesi ve geri bildirim penceresi eklendi. Geri bildirim GitHub sayfasında gönderilir ve bu önceden söylenir.
 
 ### Düzeltmeler
-- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
 - İndirmeler, geçmiş veya uyku zamanlayıcısı açıkken çıkınca oluşabilen çökme giderildi.
-- Ayarlarda İptal, denenen ses efektlerini geri alır.
+- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
+- Ayarlar açıkken kısayolla değiştirilen ses düzeyi artık geri alınmaz.
+- Bozulan liste dosyaları onarılmadan önce saklanır; kilitli dosyalar listeden kaybolmaz.
 - Kaldırma; ayarları, kitaplıkları ve günlükleri de siler. Kayıtlarınıza dokunmaz.
+
+Paketler dijital olarak imzalı değildir; Windows yayıncıyı bilinmiyor olarak gösterebilir.
 
 ## English
 
-### Interface
-- Every command is now in a menu bar; the main window keeps only the playback controls.
-- Settings is divided into five pages. Options and wording left over from the NVDA add-on are gone.
-- The application has its own icon.
+Version numbers now show the year and month.
 
-### New
-- Feedback window: write your message, see what is added, and submit it on GitHub. You are told before the GitHub page opens.
-- Hide to the notification area. Starting the application again brings the open window forward.
-- A current shortcut list and release news in the Help menu.
-- The application offers to restart after a language change.
+### Main window and menus
+- Every command is in a menu bar. In the main window Tab visits only the few controls that can act now.
+- Your favourite stations are listed in the main window as soon as the application opens; choose one and press Enter. This can be turned off under General in Settings.
+- The application has its own icon. It can hide in the notification area; starting it again brings the open window forward.
+- Window commands have Ctrl+Shift shortcuts, which can be changed in Commands and shortcuts.
 
-### Accessibility
-- Lists and edit fields that had no spoken name now have one.
-- Alt shortcuts that clashed within a window are now separate.
-- The audio effects list reports its check boxes correctly, and repeated announcements are gone.
+### Settings and accessibility
+- Choose which messages you hear: playback, volume, recording, downloads, searches, lists, the sleep timer and extra explanations. Errors are always spoken.
+- The application says less: stopping gives one message, and it mentions a recording only when one is running.
+- Settings opens on a list of categories. Apply appears when something changes; it saves without closing and returns to the categories.
+- Options left over from the NVDA add-on are gone. Fields without a spoken name now have one, and clashing Alt shortcuts are separate.
+
+### Listening and downloads
+- Continue listening lists unfinished podcasts and books with their positions.
+- Downloads can be filtered by podcast and listened status, and show the disk space used.
+- The sleep timer stops after a time or at the end of an episode, and can shut down the computer.
+
+### Help and updates
+- What is new is shown in your language before an update and on the first start after it.
+- Help is rewritten, with a current shortcut list and a feedback window. Feedback is submitted on a GitHub page, and you are told so first.
 
 ### Fixes
-- Windows voices were not listed in Settings; fixed.
 - Fixed a crash that could occur when exiting with downloads, history or the sleep timer open.
-- Cancel in Settings reverts audio effects you tried.
+- Windows voices were not listed in Settings; fixed.
+- A volume changed with a shortcut while Settings is open is no longer reverted.
+- Damaged list files are kept before they are repaired, and locked files no longer vanish from lists.
 - Uninstalling also removes settings, libraries and logs. It does not touch your recordings.
 
-Paketler dijital olarak imzalı değildir. / The packages are not digitally signed.
+The packages are not digitally signed, so Windows may show the publisher as unknown.
 
 # 2.2.1
 

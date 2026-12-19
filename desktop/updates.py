@@ -188,7 +188,20 @@ def launch_installer(asset, path, app_directory, language='tr'):
     return subprocess.Popen(args, shell=False, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
 
 
-def release_notes(repository, version):
+def localized_notes(body, language):
+    """The part of the release notes in the user's language, without markup."""
+    parts, current = {}, None
+    for line in body.replace('\r\n', '\n').split('\n'):
+        heading = line.strip()
+        if heading in ('## Türkçe', '## English'):
+            current = parts.setdefault('tr' if 'T' in heading else 'en', [])
+        elif current is not None:
+            current.append(line)
+    lines = parts.get(language) if len(parts) == 2 else body.split('\n')
+    return '\n'.join(re.sub(r'^#+ +', '', line).rstrip() for line in lines).strip()
+
+
+def release_notes(repository, version, language=None):
     if not valid_repository(repository) or Version(version).is_prerelease:
         raise ValueError('Invalid release')
     request = urllib.request.Request('https://api.github.com/repos/' + repository + '/releases/tags/v' + quote(version,safe=''),headers={'User-Agent':'freeAudio-Desktop-updater'})
@@ -200,4 +213,5 @@ def release_notes(repository, version):
         raise ValueError('Release changed or is not stable')
     body=data.get('body') or ''
     if not isinstance(body,str): raise ValueError('Invalid release notes')
-    return body[:200000].strip()
+    body = body[:200000].strip()
+    return localized_notes(body, language) if language else body

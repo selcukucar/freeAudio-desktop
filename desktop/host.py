@@ -99,6 +99,7 @@ class Notifications:
         self.history = []
         self.times = []
         self.outputs = []
+        self.announcements = self.settings = None
         for name, class_name in [('nvda', 'NVDA'), ('jaws', 'Jaws')]:
             try:
                 from importlib import import_module
@@ -131,13 +132,27 @@ class Notifications:
             except Exception:
                 logging.debug('Braille notification failed', exc_info=True)
 
-    def message(self, text, **kwargs):
+    def message(self, text, *args, hint='', group=None, **kwargs):
+        """Show and keep every message; speak the ones the user wants to hear.
+
+        hint is an explanation the message makes sense without. group names the
+        kind of a message whose text alone does not tell it, such as a station.
+        """
         if not wx.IsMainThread():
-            wx.CallAfter(self.message, text)
+            wx.CallAfter(self.message, text, hint=hint, group=group)
             return
         if not self.control:
             return
-        text = str(text)
+        spoken = str(text)
+        text = spoken + ' ' + hint if hint else spoken
+        choice = self.announcements
+        if choice is not None:
+            if not choice.allows(spoken, group):
+                spoken = ''
+            elif hint and choice.allows(hint, 'hints'):
+                spoken = text
+        else:
+            spoken = text
         self.history.append(text)
         self.history = self.history[-100:]
         self.times = (self.times + [time.strftime('%H:%M')])[-100:]
@@ -147,18 +162,22 @@ class Notifications:
                 self.on_layout()
             except Exception:
                 logging.exception('Could not lay out notification')
+        logging.info('Notification: %s', text)
+        if not spoken:
+            return
+        if self.settings is not None and self.settings['freeAudio'].get('braille_messages', False):
+            self.braille(spoken)
         output = self.active_output()
         delivered = False
         if output is not None:
             try:
-                output.speak(text, interrupt=False)
+                output.speak(spoken, interrupt=False)
                 delivered = True
             except Exception:
                 logging.debug('Speech notification failed', exc_info=True)
         if not delivered:
             wx.Accessible.NotifyEvent(wx.ACC_EVENT_SYSTEM_ALERT, self.control,
                                       wx.OBJID_CLIENT, 0)
-        logging.info('Notification: %s', text)
 
 
 class BoxSizerHelper:
@@ -200,55 +219,143 @@ class SettingsPanel(wx.Panel):
 
 
 class SettingsDialog(wx.Dialog):
+    """Categories, OK and Cancel. Apply exists only while something is unsaved:
+    it saves, disappears and returns to the categories, so several settings can
+    be tried in turn before OK closes the window."""
     categoryClasses = []
 
     def __init__(self, parent, panelClass, settings, translate):
-        super().__init__(parent, title=translate('Settings'), size=(760, 680),
+        super().__init__(parent, title=translate('Settings'), size=(840, 680),
                          style=wx.DEFAULT_DIALOG_STYLE | wx.RESIZE_BORDER)
+        self.settings, self._ = settings, translate
+        self.plugin = getattr(parent, 'plugin', None)
+        self.notifications = getattr(parent, 'notifications', None)
         self.panel = panelClass(self)
         if not settings['desktop'].get('update_repository'):
             self.panel._auto_check_updates.Hide()
         outer = wx.BoxSizer(wx.VERTICAL)
         outer.Add(self.panel, 1, wx.EXPAND | wx.ALL, 8)
-        outer.Add(self.CreateButtonSizer(wx.OK | wx.CANCEL), 0, wx.EXPAND | wx.ALL, 8)
+        row = wx.BoxSizer(wx.HORIZONTAL)
+        row.AddStretchSpacer()
+        self.ok = wx.Button(self, wx.ID_OK)
+        self.cancel = wx.Button(self, wx.ID_CANCEL)
+        self.apply = wx.Button(self, wx.ID_APPLY, translate('&Apply'))
+        for button in (self.ok, self.cancel, self.apply):
+            row.Add(button, 0, wx.LEFT, 8)
+        self.apply.Hide()
+        self.ok.SetDefault()
+        outer.Add(row, 0, wx.EXPAND | wx.ALL, 8)
         self.SetSizer(outer)
         self.panel.postInit()
         from .accessibility import unique_mnemonics
         unique_mnemonics(self)
-        values = settings['freeAudio']
-        live = {key: values[key] for key in values if key == 'audio_fx' or key.startswith('eq_gain_')}
-        modules = values.get('enabled_modules')
-        plugin = getattr(parent, 'plugin', None)
-        def cancel(event):
-            # Effects are previewed while the window is open; Cancel undoes them.
-            if not getattr(self.panel, '_settings_were_reset', False):
-                changed = {key: value for key, value in live.items() if values.get(key) != value}
-                values.update(changed)
-                try:
-                    for key, value in changed.items():
-                        if key == 'audio_fx':
-                            plugin._player.set_fx(value)
-                        else:
-                            plugin._player.set_eq_gain(key.removeprefix('eq_gain_'), value)
-                except Exception:
-                    logging.exception('Could not restore audio effects')
-            self.EndModal(wx.ID_CANCEL)
-        self.Bind(wx.EVT_BUTTON, cancel, id=wx.ID_CANCEL)
-        def save(event):
+        self.remember()
+        self.panel._loaded = self.loaded
+        for kind in (wx.EVT_CHECKBOX, wx.EVT_CHOICE, wx.EVT_SPINCTRL, wx.EVT_TEXT, wx.EVT_CHECKLISTBOX):
+            self.Bind(kind, self.changed)
+        self.Bind(wx.EVT_CHAR_HOOK, self.on_key)
+        self.ok.Bind(wx.EVT_BUTTON, lambda event: self.save() and self.EndModal(wx.ID_OK))
+        self.apply.Bind(wx.EVT_BUTTON, self.on_apply)
+        self.cancel.Bind(wx.EVT_BUTTON, self.on_cancel)
+        self.panel._categories.SetFocus()
+
+    def controls(self):
+        pending = [self.panel]
+        while pending:
+            for child in pending.pop().GetChildren():
+                if isinstance(child, (wx.CheckBox, wx.Choice, wx.SpinCtrl, wx.TextCtrl, wx.CheckListBox)):
+                    yield child
+                else:
+                    pending.append(child)
+
+    @staticmethod
+    def value(control):
+        if isinstance(control, wx.CheckListBox):
+            return tuple(control.GetCheckedItems())
+        if isinstance(control, wx.Choice):
+            return control.GetSelection(), control.GetStringSelection()
+        return control.GetValue()
+
+    def remember(self):
+        """What is saved now; Cancel and Apply are measured against it."""
+        values = self.settings['freeAudio']
+        self.saved = {control: self.value(control) for control in self.controls()}
+        self.live = {key: values[key] for key in values if key == 'audio_fx' or key.startswith('eq_gain_')}
+        self.modules = values.get('enabled_modules')
+
+    def loaded(self, control):
+        self.saved[control] = self.value(control)
+        self.show_apply()
+
+    def is_changed(self):
+        return (not getattr(self.panel, '_settings_were_reset', False)
+                and any(self.value(control) != value for control, value in self.saved.items()))
+
+    def show_apply(self):
+        wanted = self.is_changed()
+        if self.apply.IsShown() != wanted:
+            if not wanted and self.apply.HasFocus():
+                self.panel._categories.SetFocus()
+            self.apply.Show(wanted)
+            self.Layout()
+
+    def changed(self, event):
+        event.Skip()
+        self.show_apply()
+
+    def on_key(self, event):
+        step = 0
+        if event.ControlDown() and not event.AltDown():
+            if event.GetKeyCode() == wx.WXK_TAB:
+                step = -1 if event.ShiftDown() else 1
+            elif event.GetKeyCode() in (wx.WXK_PAGEUP, wx.WXK_PAGEDOWN):
+                step = -1 if event.GetKeyCode() == wx.WXK_PAGEUP else 1
+        if not step:
+            event.Skip()
+            return
+        categories = self.panel._categories
+        self.panel.show_category(categories.GetSelection() + step)
+        categories.SetFocus()
+
+    def on_apply(self, event):
+        if not self.save():
+            return
+        self.remember()
+        self.panel._categories.SetFocus()
+        self.show_apply()
+        if self.notifications is not None:
+            self.notifications.message(self._('Settings applied.'))
+
+    def save(self):
+        try:
+            self.panel.onSave()
+            self.settings.save()
+            library = getattr(self.plugin, '_dialog', None)
+            if library and self.settings['freeAudio'].get('enabled_modules') != self.modules:
+                # Tabs are created with the library window; build it again.
+                library._force_destroy()
+                self.plugin._dialog = None
+        except Exception as error:
+            logging.exception('Settings save failed')
+            wx.MessageBox(str(error), self._('Error'), wx.OK | wx.ICON_ERROR, self)
+            return False
+        return True
+
+    def on_cancel(self, event):
+        # Effects are previewed while the window is open; Cancel undoes them.
+        values = self.settings['freeAudio']
+        if not getattr(self.panel, '_settings_were_reset', False):
+            changed = {key: value for key, value in self.live.items() if values.get(key) != value}
+            values.update(changed)
             try:
-                self.panel.onSave()
-                settings.save()
-                dialog = getattr(plugin, '_dialog', None)
-                if dialog and values.get('enabled_modules') != modules:
-                    # Tabs are created with the library window; build it again.
-                    dialog._force_destroy()
-                    plugin._dialog = None
-            except Exception as error:
-                logging.exception('Settings save failed')
-                wx.MessageBox(str(error), translate('Error'), wx.OK | wx.ICON_ERROR, self)
-                return
-            self.EndModal(wx.ID_OK)
-        self.Bind(wx.EVT_BUTTON, save, id=wx.ID_OK)
+                for key, value in changed.items():
+                    if key == 'audio_fx':
+                        self.plugin._player.set_fx(value)
+                    else:
+                        self.plugin._player.set_eq_gain(key.removeprefix('eq_gain_'), value)
+            except Exception:
+                logging.exception('Could not restore audio effects')
+        self.EndModal(wx.ID_CANCEL)
 
 
 class PluginBase:
@@ -291,6 +398,9 @@ def install(root, settings, frame, language):
     module('languageHandler', getLanguage=lambda: language)
     module('config', conf=settings)
     notifications = Notifications(frame)
+    from .announcements import Announcements
+    notifications.settings = settings
+    notifications.announcements = Announcements(translation, settings)
     module('ui', message=notifications.message,
            browseableMessage=lambda text, title='', **kwargs: wx.MessageBox(str(text), title, parent=frame))
     module('braille', handler=types.SimpleNamespace(message=notifications.braille))

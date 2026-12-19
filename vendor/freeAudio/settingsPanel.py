@@ -16,6 +16,8 @@ from gui import guiHelper, nvdaControls
 import ui
 import wx
 import wx.lib.scrolledpanel
+from desktop.announcements import GROUPS
+from desktop.accessibility import Pages
 
 import addonHandler
 addonHandler.initTranslation()
@@ -77,14 +79,22 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		event.Skip()
 
 	def makeSettings(self, settingsSizer):
-		# One page per subject; Ctrl+Tab moves between them. The former single
-		# column made keyboard users tab through every control in the window.
-		self._notebook = wx.Notebook(self)
+		# A list of categories and one page for each. The arrow keys change the
+		# category in the list, Ctrl+Tab does so from anywhere.
+		self._initial_volume = None
+		columns = wx.BoxSizer(wx.HORIZONTAL)
+		side = wx.BoxSizer(wx.VERTICAL)
+		side.Add(wx.StaticText(self, label=_("Ca&tegories:")), 0, wx.BOTTOM, 5)
+		self._categories = wx.ListBox(self, style=wx.LB_SINGLE, size=(170, -1))
+		self._categories.SetName(_("Ca&tegories:").replace("&", "").rstrip(":"))
+		side.Add(self._categories, 1, wx.EXPAND)
+		columns.Add(side, 0, wx.EXPAND | wx.ALL, 5)
+		self._notebook = Pages(self)
 		self._page_helpers = {}
 		for key, title in (
 			("general", _("General")),
 			("audio", _("Playback and sound")),
-			("notifications", _("Notifications")),
+			("accessibility", _("Accessibility")),
 			("recording", _("Recording")),
 			("library", _("Library")),
 		):
@@ -92,8 +102,12 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			sizer = wx.BoxSizer(wx.VERTICAL)
 			page.SetSizer(sizer)
 			self._notebook.AddPage(page, title)
+			self._categories.Append(title)
 			self._page_helpers[key] = (page, guiHelper.BoxSizerHelper(page, sizer=sizer))
-		settingsSizer.Add(self._notebook, 1, wx.EXPAND)
+		columns.Add(self._notebook, 1, wx.EXPAND)
+		settingsSizer.Add(columns, 1, wx.EXPAND)
+		self._categories.SetSelection(0)
+		self._categories.Bind(wx.EVT_LISTBOX, self._on_category)
 
 		page, sHelper = self._page("audio")
 		# --- Time-shift buffer checkbox ---
@@ -134,7 +148,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			label=_("Longer buffers use more temporary disk space, especially for "
 			        "high-bitrate stations — a 5-hour buffer can use several gigabytes."),
 		)
-		self._timeshift_duration_hint.Wrap(620)
+		self._timeshift_duration_hint.Wrap(540)
 		self._timeshift_duration_hint.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
 		sHelper.addItem(self._timeshift_duration_hint)
 
@@ -179,6 +193,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			max=200,
 			initial=self._current_volume(),
 		)
+		self._initial_volume = self._volume.GetValue()
 
 		# --- Audio effects (BASS only) ---
 		_fx_keys  = ["chorus", "compressor", "distortion",
@@ -259,8 +274,45 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._resume = wx.CheckBox(page, label=_("&Resume last media when the application starts"))
 		self._resume.SetValue(config.conf["freeAudio"].get("resume_on_start", False))
 		sHelper.addItem(self._resume)
+		# Translators: Checkbox label; lists the favourite stations at the top of the main window.
+		self._show_favourites = wx.CheckBox(page, label=_("Show &favourite stations in the main window"))
+		self._show_favourites.SetValue(config.conf["freeAudio"].get("show_favourites", True))
+		sHelper.addItem(self._show_favourites)
 
-		page, sHelper = self._page("notifications")
+		page, sHelper = self._page("accessibility")
+		announcements_hint = wx.StaticText(page, label=_(
+			"Choose the messages you want to hear. Errors, warnings and answers to your commands are always spoken. "
+			"Every message stays in the notification history."))
+		announcements_hint.Wrap(540)
+		sHelper.addItem(announcements_hint)
+		# One checklist is a single Tab stop, however many kinds there are.
+		self._announcement_keys = [key for key, label, entries in GROUPS]
+		self._announcements = sHelper.addLabeledControl(
+			_("Messages to &hear:"),
+			nvdaControls.CustomCheckListBox,
+			choices=[_(label) for key, label, entries in GROUPS],
+		)
+		quiet = {key.strip() for key in config.conf["freeAudio"].get("quiet_announcements", "").split(",")}
+		for i, key in enumerate(self._announcement_keys):
+			self._announcements.Check(i, key not in quiet)
+		self._announcements.SetSelection(0)
+
+		self._mute_notifications = wx.CheckBox(
+			page,
+			# Translators: Checkbox label for the mute-notifications setting (same feature as the toggleMuteNotifications command).
+			label=_("&Mute all of these messages"),
+		)
+		self._mute_notifications.SetValue(
+			config.conf["freeAudio"].get("mute_notifications", False)
+		)
+		sHelper.addItem(self._mute_notifications)
+		self._announcements.Enable(not self._mute_notifications.GetValue())
+
+		def _on_mute(event):
+			self._announcements.Enable(not event.IsChecked())
+			event.Skip()
+		self._mute_notifications.Bind(wx.EVT_CHECKBOX, _on_mute)
+
 		self._announce_track_changes = wx.CheckBox(
 			page,
 			# Translators: Checkbox label for the track-change announcement setting (same feature as the toggleAnnounceTrackChanges command).
@@ -315,6 +367,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 				if saved_name and saved_name in voices:
 					sel = voices.index(saved_name) + 1
 				self._sapi5_voice_choice.SetSelection(sel)
+				self._loaded(self._sapi5_voice_choice)
 			wx.CallAfter(_populate)
 		import threading as _t
 		_t.Thread(target=_load_sapi5_voices, daemon=True).start()
@@ -323,6 +376,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			is_sapi5 = self._track_change_voice.GetSelection() == 1
 			enabled  = self._announce_track_changes.GetValue()
 			self._sapi5_voice_choice.Enable(enabled and is_sapi5)
+			e.Skip()
 
 		self._announce_track_changes.Bind(
 			wx.EVT_CHECKBOX,
@@ -331,19 +385,10 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 				self._sapi5_voice_choice.Enable(
 					e.IsChecked() and self._track_change_voice.GetSelection() == 1
 				),
+				e.Skip(),
 			),
 		)
 		self._track_change_voice.Bind(wx.EVT_CHOICE, _on_voice_combo)
-
-		self._mute_notifications = wx.CheckBox(
-			page,
-			# Translators: Checkbox label for the mute-notifications setting (same feature as the toggleMuteNotifications command).
-			label=_("&Mute notifications (station changes, playback, recording)"),
-		)
-		self._mute_notifications.SetValue(
-			config.conf["freeAudio"].get("mute_notifications", False)
-		)
-		sHelper.addItem(self._mute_notifications)
 
 		self._braille_messages = wx.CheckBox(
 			page,
@@ -355,7 +400,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		braille_hint = wx.StaticText(page, label=_(
 			"Optional: requires a running NVDA or JAWS screen reader and a connected braille display. "
 			"The application itself runs independently of the screen reader."))
-		braille_hint.Wrap(620)
+		braille_hint.Wrap(540)
 		sHelper.addItem(braille_hint)
 
 		page, sHelper = self._page("library")
@@ -500,7 +545,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		self._module_keys = _MODULE_KEYS
 		self._modules_choice = sHelper.addLabeledControl(
 			# Translators: Label for the modules checklist (which optional tabs/features are shown at all).
-			_("&Modules:"),
+			_("&Tabs to show:"),
 			nvdaControls.CustomCheckListBox,
 			choices=_MODULE_DISPLAY,
 		)
@@ -588,6 +633,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			# Translators: Grey hint under the GETEM credential fields explaining how they are stored (see the comment above).
 			label=_("Stored encrypted on this computer, for this Windows user only. Leave both fields empty and save to remove them."),
 		)
+		_getem_hint.Wrap(540)
 		_getem_hint.SetForegroundColour(wx.SystemSettings.GetColour(wx.SYS_COLOUR_GRAYTEXT))
 		sHelper.addItem(_getem_hint)
 
@@ -665,7 +711,18 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 		return self._page_helpers[key]
 
 	def show_page(self, key):
-		self._notebook.SetSelection(list(self._page_helpers).index(key))
+		self.show_category(list(self._page_helpers).index(key))
+
+	def show_category(self, index):
+		index %= self._categories.GetCount()
+		self._categories.SetSelection(index)
+		self._notebook.SetSelection(index)
+
+	def _on_category(self, event):
+		self._notebook.SetSelection(self._categories.GetSelection())
+
+	def _loaded(self, control):
+		"""Set by the window: a list filled in the background is not a change."""
 
 	def _current_volume(self):
 		"""The live volume, so saving other settings never lowers an amplified one."""
@@ -736,6 +793,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 				sel = i
 				break
 		self._device_choice.SetSelection(sel)
+		self._loaded(self._device_choice)
 
 	def _on_fx_check(self, event):
 		"""Save to config and apply to player immediately when a selection changes."""
@@ -750,6 +808,7 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			except Exception:
 				pass
 		self._update_eq_spins_visibility()
+		event.Skip()
 
 	def _update_eq_spins_visibility(self):
 		"""Show EQ gain controls only for the EQ bands that are currently checked."""
@@ -826,8 +885,12 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 			self._recordings_dir.SetFocus()
 			raise
 		vol = self._volume.GetValue()
+		if vol == self._initial_volume:
+			# Not edited here: keep a level set with the shortcuts meanwhile.
+			vol = self._current_volume()
 		config.conf["freeAudio"]["volume"]          = min(100, vol)
 		config.conf["freeAudio"]["resume_on_start"]        = self._resume.GetValue()
+		config.conf["freeAudio"]["show_favourites"]        = self._show_favourites.GetValue()
 		config.conf["freeAudio"]["announce_track_changes"] = self._announce_track_changes.GetValue()
 		config.conf["freeAudio"]["track_change_voice"] = (
 			"sapi5" if self._track_change_voice.GetSelection() == 1 else "screen_reader"
@@ -839,6 +902,8 @@ class freeAudioSettingsPanel(gui.settingsDialogs.SettingsPanel):
 				if 0 <= _sapi5v_sel < len(self._sapi5_voice_names) else ""
 			)
 		config.conf["freeAudio"]["mute_notifications"]     = self._mute_notifications.GetValue()
+		config.conf["freeAudio"]["quiet_announcements"] = ",".join(
+			key for i, key in enumerate(self._announcement_keys) if not self._announcements.IsChecked(i))
 		config.conf["freeAudio"]["braille_messages"]       = self._braille_messages.GetValue()
 		config.conf["freeAudio"]["save_liked_songs"]        = self._save_liked_songs.GetValue()
 		

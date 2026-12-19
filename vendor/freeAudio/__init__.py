@@ -52,7 +52,6 @@ def _speak_on_demand(msg):
 	except Exception:
 		# Fallback: plain ui.message (works on older NVDA without on-demand mode).
 		ui.message(msg)
-	_braille_message(msg)
 
 
 def _notifications_muted():
@@ -78,17 +77,14 @@ def _braille_message(msg):
 		log.debug("freeAudio: braille message failed: %s", e)
 
 
-def _notify(msg):
-	"""Announce msg via ui.message unless notifications are muted."""
-	if not _notifications_muted():
-		ui.message(msg)
-		_braille_message(msg)
+def _notify(msg, group=None):
+	"""Announce msg. The host decides what is spoken and shown in braille."""
+	ui.message(msg, **({"group": group} if group else {}))
 
 
 def _notify_on_demand(msg):
-	"""Announce msg via _speak_on_demand unless notifications are muted."""
-	if not _notifications_muted():
-		_speak_on_demand(msg)
+	"""Announce msg via _speak_on_demand."""
+	_speak_on_demand(msg)
 
 
 def _format_duration(seconds):
@@ -310,6 +306,7 @@ def _init_config():
 		"last_station_podcast_feed_url":     "string(default='')",
 		"last_station_podcast_resume_key":   "string(default='')",
 		"resume_on_start":  "boolean(default=False)",
+		"show_favourites":  "boolean(default=True)",
 		"hotkey_p_action":  "string(default='resume')",
 		"hotkey_p_double":  "string(default='none')",
 		"hotkey_p_triple":  "string(default='none')",
@@ -346,6 +343,7 @@ def _init_config():
 		"track_change_voice":    "string(default='screen_reader')",
 		"sapi5_voice_name":      "string(default='')",
 		"mute_notifications":    "boolean(default=False)",
+		"quiet_announcements":   "string(default='')",
 		"braille_messages":      "boolean(default=False)",
 		"braille_messages_outside_dialog": "boolean(default=False)",
 		"save_liked_songs":       "boolean(default=False)",

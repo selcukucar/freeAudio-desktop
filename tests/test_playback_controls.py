@@ -214,7 +214,7 @@ class PlaybackControlTests(unittest.TestCase):
         frame.plugin._player.has_media.return_value = False
         DesktopFrame.refresh_playback_status(frame)
         for button in (frame._stop_button, library_button):
-            button.SetLabel.assert_called_with('&Play last media (F8)')
+            button.SetLabel.assert_called_with('Play last &media (F8)')
             button.SetFocus.assert_not_called()
         frame._stop_button.Disable.assert_not_called()
 

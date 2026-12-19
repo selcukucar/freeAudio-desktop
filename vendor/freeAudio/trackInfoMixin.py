@@ -1269,7 +1269,7 @@ class TrackInfoMixin:
 					if config.conf["freeAudio"].get("track_change_voice", "screen_reader") == "sapi5":
 						_sapi5_speak(icy)
 					else:
-						wx.CallAfter(_notify, icy)
+						wx.CallAfter(_notify, icy, "track")
 					continue
 
 				if icy != self._icy_last_title:
@@ -1277,7 +1277,7 @@ class TrackInfoMixin:
 					if config.conf["freeAudio"].get("track_change_voice", "screen_reader") == "sapi5":
 						_sapi5_speak(icy)
 					else:
-						wx.CallAfter(_notify, icy)
+						wx.CallAfter(_notify, icy, "track")
 			except Exception:
 				pass
 

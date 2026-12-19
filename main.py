@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import sys
 import threading
+import time
 import traceback
 import wx
 import wx.lib.scrolledpanel
@@ -120,8 +121,6 @@ class DesktopFrame(wx.Frame):
         view.previous.Bind(wx.EVT_BUTTON, lambda event: self.navigate_media(-1))
         view.following.Bind(wx.EVT_BUTTON, lambda event: self.navigate_media(1))
         view.record.Bind(wx.EVT_BUTTON, lambda event: plugin._toggle_instant_recording())
-        view.volume_down.Bind(wx.EVT_BUTTON, lambda event: self.adjust_volume(-5))
-        view.volume_up.Bind(wx.EVT_BUTTON, lambda event: self.adjust_volume(5))
         self._volume_control.Bind(wx.EVT_SPINCTRL, self.on_volume_input)
         self._volume_control.Bind(wx.EVT_TEXT_ENTER, self.on_volume_input)
         self._volume_control.Bind(wx.EVT_KILL_FOCUS, self.on_volume_input)
@@ -129,17 +128,22 @@ class DesktopFrame(wx.Frame):
         pause.Bind(wx.EVT_BUTTON, lambda event: self.pause_playback())
         browser.Bind(wx.EVT_BUTTON, lambda event: plugin._open_dialog())
         view.updates.Bind(wx.EVT_BUTTON, lambda event: self.open_update_options())
-        view.continue_listening.Bind(wx.EVT_BUTTON, self.show_continue)
         from desktop.accessibility import unique_mnemonics
         _labels = lambda *names: [_(name) for name in names]
         menu_letters = ''.join(label[label.index('&') + 1].upper() for label in
                                (self._menu.bar.GetMenuLabel(i) for i in range(self._menu.bar.GetMenuCount())) if '&' in label)
         unique_mnemonics(view.panel, reserved=menu_letters, dynamic={
-            view.stop: _labels('&Stop playback (F8)', '&Play last media (F8)'),
+            view.pause: _labels('Paus&e', '&Resume'),
+            view.stop: _labels('&Stop playback (F8)', 'Play last &media (F8)'),
             view.record: [], view.updates: []})
+        view.favourites.Bind(wx.EVT_CHAR_HOOK, self.favourite_key)
+        view.favourites.Bind(wx.EVT_LISTBOX_DCLICK, lambda event: self.play_favourite())
+        self.refresh_favourites()
         self.Bind(wx.EVT_CLOSE, self.exit)
         if settings['freeAudio'].get('resume_on_start') and settings['freeAudio'].get('last_station_url'):
             self._stop_button.SetFocus()
+        elif view.favourites.IsShown():
+            view.favourites.SetFocus()
         else:
             browser.SetFocus()
         self.Bind(wx.EVT_CHAR_HOOK, self.playback_key)
@@ -176,6 +180,8 @@ class DesktopFrame(wx.Frame):
         player = self.plugin._player
         if getattr(self, "_main_view", None) is not None:
             self.refresh_main_media_controls()
+            self.refresh_visible_controls()
+            self.refresh_favourites()
             self.refresh_local_shortcut_labels()
         if not player.has_media() and hasattr(self, 'listening_history'):
             self.listening_history.last_key = None
@@ -199,10 +205,13 @@ class DesktopFrame(wx.Frame):
         if getattr(self, '_volume_control', None) is not None:
             self.sync_main_volume()
         pending = getattr(self, '_stop_pending', None) is not None
+        if pending and time.monotonic() > getattr(self, '_stop_announcement_due', float('inf')):
+            self._stop_announcement_due = float('inf')
+            self.notifications.message(self.translate('Stopping playback...'))
         gate = getattr(self, '_playback_gate', None)
         connecting = gate is not None and gate.pending is not None and gate.pending == gate.current
         stopping = getattr(self, '_resume_after_stop', False) if pending else player.has_media() or connecting
-        button_label = self.translate('&Stop playback (F8)' if stopping else '&Play last media (F8)')
+        button_label = self.translate('&Stop playback (F8)' if stopping else 'Play last &media (F8)')
         for button in (self._stop_button, getattr(getattr(self.plugin, '_dialog', None), '_stop_btn', None)):
             if button and button.GetLabel() != button_label:
                 button.SetLabel(button_label)
@@ -214,8 +223,7 @@ class DesktopFrame(wx.Frame):
         active = set(self.shortcuts.local_registered.values())
         changed = False
         for name, button in (('windowPrevious', self._main_view.previous), ('windowNext', self._main_view.following),
-                             ('windowLibrary', self._main_view.browser),
-                             ('windowContinue', self._main_view.continue_listening)):
+                             ('windowLibrary', self._main_view.browser)):
             label = button.GetLabel()
             old = getattr(button, '_shortcut_suffix', '')
             if old and label.endswith(old): label = label[:-len(old)]
@@ -246,11 +254,74 @@ class DesktopFrame(wx.Frame):
         if key and not unavailable: label += ' (' + key_label + ')'
         if view.record.GetLabel() != label: view.record.SetLabel(label)
         self._menu.set_label('record', self.translate('S&top radio recording' if active else 'S&tart radio recording'))
-        hint = self.translate('Recording continues independently of playback.') if active else self.translate('Record the playing radio. Select a live station first.')
-        hint += ' ' + (self.translate('Recording shortcut unavailable: %s' if unavailable else 'Recording shortcut: %s') % key_label if key else self.translate('No global recording shortcut is assigned.'))
+        hint = self.translate('Recording continues independently of playback.') if active else ''
         if getattr(self, '_recording_hint_text', None) != hint:
             self._recording_hint_text = hint
+            view.record_hint.Show(bool(hint))
             view.relayout()
+
+    def refresh_visible_controls(self):
+        """Offer only the buttons that can do something now.
+
+        A button never disappears under the user's focus, nor during the short
+        gap while one station or episode replaces another.
+        """
+        view, player = self._main_view, self.plugin._player
+        station = player.get_current_station() if player.has_media() else None
+        loaded = isinstance(station, dict)
+        kind = station.get('media_kind') if loaded else None
+        recorder = getattr(self.plugin, '_recorder', None)
+        recording = bool(recorder and recorder.is_recording()) or bool(getattr(self.plugin, '_instant_record_busy', False))
+        episodes = kind in ('podcast', 'audiobook')
+        changed = False
+        label = self.translate('Paus&e' if player.is_playing() else '&Resume')
+        if view.pause.GetLabel() != label:
+            view.pause.SetLabel(label)
+        for button, wanted in ((view.pause, loaded), (view.previous, episodes), (view.following, episodes),
+                               (view.record, recording or loaded and not episodes and kind != 'jukebox')):
+            button._idle_ticks = 0 if wanted else getattr(button, '_idle_ticks', 0) + 1
+            show = wanted or button.IsShown() and (button.HasFocus() or button._idle_ticks < 4)
+            if button.IsShown() != show:
+                button.Show(show)
+                changed = True
+        if changed:
+            view.relayout()
+
+    def refresh_favourites(self):
+        """Keep the main window's favourites in step with the library."""
+        view, manager = self._main_view, getattr(self.plugin, '_manager', None)
+        wanted = manager is not None and self.settings['freeAudio'].get('show_favourites', True)
+        stations = manager.get_favorites() if wanted else []
+        names = [str(station.get('name') or '').strip() or self.translate('Unknown station') for station in stations]
+        keys = [station.get('stationuuid') or station.get('url') for station in stations]
+        if (names, keys) == getattr(self, '_favourites_shown', ([], [])):
+            self._favourites = stations
+            return
+        box, old_keys = view.favourites, getattr(self, '_favourites_shown', ([], []))[1]
+        index = box.GetSelection()
+        selected = old_keys[index] if 0 <= index < len(old_keys) else None
+        if not stations and box.HasFocus():
+            view.browser.SetFocus()
+        self._favourites, self._favourites_shown = stations, (names, keys)
+        box.Set(names)
+        if stations:
+            box.SetSelection(keys.index(selected) if selected in keys else max(0, min(index, len(keys) - 1)))
+        if box.IsShown() != bool(stations):
+            view.favourites_label.Show(bool(stations))
+            box.Show(bool(stations))
+            view.relayout()
+
+    def favourite_key(self, event):
+        if event.GetKeyCode() in (wx.WXK_RETURN, wx.WXK_NUMPAD_ENTER) and not event.HasAnyModifiers():
+            if not event.IsAutoRepeat():
+                self.play_favourite()
+        else:
+            event.Skip()
+
+    def play_favourite(self):
+        index = self._main_view.favourites.GetSelection()
+        if not self._closing and 0 <= index < len(self._favourites):
+            self.plugin._play_station(self._favourites[index])
 
     def navigate_media(self, direction):
         if self._closing: return
@@ -357,7 +428,9 @@ class DesktopFrame(wx.Frame):
         if timer:
             timer.Stop()
             self.plugin._pause_resume_timer = None
-        self.notifications.message(self.translate('Stopping playback...'))
+        # Usually playback stops at once and one message is enough; the status
+        # timer announces a stop that takes longer.
+        self._stop_announcement_due = time.monotonic() + .9
         def finish(error):
             if self._closing:
                 return
@@ -372,8 +445,13 @@ class DesktopFrame(wx.Frame):
             self._stop_pending = None
             self._resume_after_stop = False
             self.refresh_playback_status()
-            self.notifications.message(self.translate('Could not stop playback. Please try again.') if error else
-                                       self.translate('Playback stopped. Recordings continue independently.'))
+            recorder = getattr(self.plugin, '_recorder', None)
+            if error:
+                self.notifications.message(self.translate('Could not stop playback. Please try again.'))
+            elif not restart:
+                recording = bool(recorder and recorder.is_recording())
+                self.notifications.message(self.translate('Playback stopped'),
+                                           hint=self.translate('The recording continues.') if recording else '')
             if restart:
                 self.pause_playback()
         def work():
@@ -623,8 +701,8 @@ class DesktopFrame(wx.Frame):
             self._tray = TrayIcon(self, self._icon)
         self.Hide()
         key = self.shortcut_text('openDialog')
-        self.notifications.message(self.translate('freeAudio Desktop is in the notification area and keeps working.') +
-                                   (' ' + self.translate('Open the library with %s.') % key if key else ''))
+        self.notifications.message(self.translate('freeAudio Desktop is in the notification area and keeps working.'),
+                                   hint=self.translate('Open the library with %s.') % key if key else '')
 
     def show_from_tray(self):
         if self._closing:
@@ -676,11 +754,20 @@ class DesktopFrame(wx.Frame):
                          [(_('freeAudio Desktop on GitHub'), PROJECT_URL),
                           (_('Original freeAudio NVDA add-on'), ORIGINAL_URL)])
 
-    def show_news(self):
+    def show_news_after_update(self, previous):
+        """Once, on the first start of a new version."""
+        def show():
+            if not self._closing and self.IsShown() and not self.IsIconized():
+                self.show_news(previous)
+        self._news_timer = wx.CallLater(1500, show)
+
+    def show_news(self, previous=None):
         from desktop.help_content import news_text
         _ = self.translate
-        self.text_window(_("What's new in version %s") % VERSION, _("What's new"),
-                         news_text(self.settings['desktop'].get('language', 'tr')))
+        text = news_text(self.settings['desktop'].get('language', 'tr'))
+        if previous:
+            text = _('Updated from version %(old)s to %(new)s.') % {'old': previous, 'new': VERSION} + '\n\n' + text
+        self.text_window(_("What's new in version %s") % VERSION, _("What's new"), text)
 
     def show_shortcut_list(self):
         from desktop.help_content import shortcut_list
@@ -1049,6 +1136,7 @@ def main():
             except Exception:
                 logging.exception('Automatic pre-upgrade profile backup failed')
                 backup_warning = True
+        previous_version = settings['desktop'].get('last_version') if settings.path.exists() else None
         settings['desktop']['last_version'] = VERSION
         language = args.language or settings['desktop'].get('language', 'tr')
         settings['desktop']['language'] = language
@@ -1097,6 +1185,8 @@ def main():
         frame.Show()
         if not args.smoke_test:
             frame.schedule_startup_update()
+            if previous_version and previous_version != VERSION:
+                frame.show_news_after_update(str(previous_version))
         if settings['freeAudio'].get('resume_on_start') and settings['freeAudio'].get('last_station_url'):
             wx.CallAfter(frame._stop_button.SetFocus)
         exit_code = 0
@@ -1109,7 +1199,7 @@ def main():
                 if frame._volume_control.GetValue() != plugin._player.get_volume():
                     raise RuntimeError('Main volume synchronization regression')
                 frame.refresh_playback_status()
-                expected_transport = translate('&Stop playback (F8)' if plugin._player.has_media() else '&Play last media (F8)')
+                expected_transport = translate('&Stop playback (F8)' if plugin._player.has_media() else 'Play last &media (F8)')
                 if frame._stop_button.GetLabel() != expected_transport:
                     raise RuntimeError('Main stop button label regression')
                 plugin._open_dialog()
@@ -1119,7 +1209,8 @@ def main():
                 from freeAudio.settingsPanel import freeAudioSettingsPanel
                 settings_dialog = SettingsDialog(frame, freeAudioSettingsPanel, settings, translate)
                 panel = settings_dialog.panel
-                if panel._resume.GetLabel() != translate('&Resume last media when the application starts'):
+                from desktop.accessibility import spoken_name
+                if spoken_name(panel._resume.GetLabel()) != spoken_name(translate('&Resume last media when the application starts')):
                     raise RuntimeError('Desktop resume label regression')
                 if panel._track_change_voice.GetString(0) != translate('Screen reader'):
                     raise RuntimeError('Desktop voice label regression')

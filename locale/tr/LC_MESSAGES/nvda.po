@@ -5377,7 +5377,7 @@ msgstr "Kayıtların tutulduğu klasör:"
 #. happens if it's left empty.
 #: addon\globalPlugins\freeAudio\settingsPanel.py:446
 msgid "(empty = default: Documents\\freeAudio Recordings)"
-msgstr "(Boş = varsayılan: Belgeler\\\\freeAudio recordings)"
+msgstr "(Boş = varsayılan: Belgeler\\freeAudio Recordings)"
 
 #. Translators: Button label; opens a folder-picker to choose the recordings
 #. folder.
@@ -6755,7 +6755,7 @@ msgstr ""
 "Kayıt başlatılamadı. İstasyon bağlantısını ve kayıt klasörünü kontrol edin."
 
 msgid "&Stop playback (F8)"
-msgstr "Oynatmayı &durdur (F8)"
+msgstr "Oynatmayı durd&ur (F8)"
 
 msgid "&Pause / resume playback"
 msgstr "Oynatmayı d&uraklat / sürdür"
@@ -7674,6 +7674,80 @@ msgstr ""
 "GitHub sayfası tarayıcınızda açıldı. İletiniz uzun olduğu için panoya "
 "kopyalandı. Açıklama alanına yapıştırıp formu gönderin; ileti henüz "
 "gönderilmedi."
+
+msgid "Accessibility"
+msgstr "Erişilebilirlik"
+
+msgid "Ca&tegories:"
+msgstr "Kat&egoriler:"
+
+msgid "&Apply"
+msgstr "&Uygula"
+
+msgid "Settings applied."
+msgstr "Ayarlar uygulandı."
+
+msgid ""
+"Choose the messages you want to hear. Errors, warnings and answers to your "
+"commands are always spoken. Every message stays in the notification history."
+msgstr ""
+"Duymak istediğiniz iletileri seçin. Hatalar, uyarılar ve komutlarınızın "
+"yanıtları her zaman okunur. Bütün iletiler bildirim geçmişinde kalır."
+
+msgid "Messages to &hear:"
+msgstr "&Duyulacak iletiler:"
+
+msgid "&Mute all of these messages"
+msgstr "Bu iletilerin tümünü &sustur"
+
+msgid "Playback: playing, paused, stopped, station names"
+msgstr "Oynatma: çalıyor, duraklatıldı, durduruldu, istasyon adları"
+
+msgid "Volume, speed and pitch values"
+msgstr "Ses düzeyi, hız ve perde değerleri"
+
+msgid "Recording: started, finished, saved"
+msgstr "Kayıt: başladı, bitti, kaydedildi"
+
+msgid "Downloads and list updates: started, finished"
+msgstr "İndirmeler ve liste yenileme: başladı, bitti"
+
+msgid "Search progress and number of results"
+msgstr "Arama durumu ve sonuç sayısı"
+
+msgid "Moving in lists: marked, moved, first or last item, tab names"
+msgstr ""
+"Listelerde gezinme: işaretlendi, taşındı, ilk veya son öğe, sekme adları"
+
+msgid "Sleep timer: set, cancelled, finished"
+msgstr "Uyku zamanlayıcısı: kuruldu, iptal edildi, bitti"
+
+msgid "Extra explanations after a message"
+msgstr "İletiden sonraki ek açıklamalar"
+
+msgid "The recording continues."
+msgstr "Kayıt sürüyor."
+
+msgid "Updated from version %(old)s to %(new)s."
+msgstr "%(old)s sürümünden %(new)s sürümüne güncellendi."
+
+msgid "Play last &media (F8)"
+msgstr "&Son dinleneni oynat (F8)"
+
+msgid "Paus&e"
+msgstr "Durakla&t"
+
+msgid "&Resume"
+msgstr "Sü&rdür"
+
+msgid "&Tabs to show:"
+msgstr "&Gösterilecek sekmeler:"
+
+msgid "&Favourite stations:"
+msgstr "&Favori istasyonlar:"
+
+msgid "Show &favourite stations in the main window"
+msgstr "Ana pencerede &favori istasyonları göster"
 
 #~ msgid ""
 #~ "\n"

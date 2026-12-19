@@ -92,6 +92,36 @@ def install():
     wx.Dialog.ShowModal = ShowModal
 
 
+class Pages(wx.Panel):
+    """Shows one page at a time and never moves the focus, unlike wx.Simplebook,
+    so a list beside it can be browsed with the arrow keys."""
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.pages, self.selection = [], 0
+        self.SetSizer(wx.BoxSizer(wx.VERTICAL))
+
+    def AddPage(self, page, title=''):
+        self.pages.append(page)
+        self.GetSizer().Add(page, 1, wx.EXPAND)
+        page.Show(len(self.pages) == 1)
+
+    def GetPage(self, index):
+        return self.pages[index]
+
+    def GetPageCount(self):
+        return len(self.pages)
+
+    def GetSelection(self):
+        return self.selection
+
+    def SetSelection(self, index):
+        if index != self.selection:
+            self.pages[self.selection].Hide()
+            self.selection = index
+            self.pages[index].Show()
+            self.Layout()
+
+
 def _letter(label):
     text = label.replace('&&', '  ')
     index = text.find('&')
@@ -123,7 +153,7 @@ def unique_mnemonics(window, reserved='', dynamic=()):
 
     def controls(parent):
         for child in parent.GetChildren():
-            if isinstance(child, wx.Notebook) or child.IsTopLevel():
+            if isinstance(child, (wx.Notebook, Pages)) or child.IsTopLevel():
                 continue
             if isinstance(child, kinds):
                 yield child
@@ -145,7 +175,7 @@ def unique_mnemonics(window, reserved='', dynamic=()):
     common = assign(window, set(base))
     def books(parent):
         for child in parent.GetChildren():
-            if isinstance(child, wx.Notebook):
+            if isinstance(child, (wx.Notebook, Pages)):
                 yield child
             elif not child.IsTopLevel():
                 yield from books(child)

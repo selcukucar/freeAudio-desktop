@@ -90,11 +90,11 @@ GUIDES = {
     'tr': [
         ('Başlarken', '''freeAudio Desktop ile radyo, podcast, sesli kitap ve kendi müziklerinizi dinleyebilirsiniz. Uygulama bağımsızdır; bir ekran okuyucunun kurulu olması gerekmez.
 İlk yayınınızı açmak için:
-- Ana pencerede Kütüphaneyi aç düğmesine basın.
+- Ana penceredeki Kütüphaneyi aç düğmesine basın.
 - Arama alanına istasyonun adını yazın.
 - Sonuç listesinde okla istasyonu seçip Enter tuşuna basın.
 Yayınlar, arama ve indirme internet bağlantısı gerektirir.'''),
-        ('Ana pencere ve menüler', '''Ana pencerede yalnız çalmayla ilgili düğmeler bulunur. Diğer bütün işlevler menü çubuğundadır. Menüye Alt veya F10 ile girin; sağ ve sol okla menüler, aşağı ve yukarı okla seçenekler arasında gezin.
+        ('Ana pencere ve menüler', '''Ana pencerede yalnız en çok kullanılan denetimler bulunur: favori istasyonlarınız, Kütüphaneyi aç, durdur veya son dinleneni oynat ve ses düzeyi. Diğer düğmeler işe yarayacakları zaman görünür: bir şey açıkken duraklat, podcast ve kitaplarda önceki ve sonraki bölüm, canlı radyoda kayıt. Favoriler listesi, favoriniz varsa görünür ve uygulama açıldığında odak oradadır; okla seçip Enter ile çalın. Bütün işlevler menü çubuğundadır. Menüye Alt veya F10 ile girin; sağ ve sol okla menüler, aşağı ve yukarı okla seçenekler arasında gezin.
 - Dosya: kütüphane, dinlemeye devam et, indirmeler, dinleme geçmişi, profil yedeği, bildirim alanına gizle ve çıkış.
 - Oynatma: durdur, duraklat, önceki ve sonraki bölüm, ses düzeyi, çıkış aygıtı, kayıt ve uyku zamanlayıcısı.
 - Kütüphane: kütüphanenin her sekmesine doğrudan geçiş.
@@ -107,8 +107,8 @@ Bir seçeneğin kısayolu varsa menüde yanında yazar.'''),
         ('Her yerde çalışan kısayollar', 'Başka bir programdayken de bu tuşlarla freeAudio’yu yönetebilirsiniz.\n'
          + _rows(_GLOBAL_KEYS['tr'], 'Ctrl+Alt+Shift+') + '\nCtrl+Shift+F7 / F8 | Perdeyi düşür / yükselt\n'
          'Bir bileşim başka bir programca kullanılıyorsa çalışmaz ve Komutlar ve kısayollar penceresinde belirtilir. Aynı pencerede yeni bir tuş atayabilir, kısayolu boş bırakarak kapatabilir veya varsayılana dönebilirsiniz. Güncel atamaların tamamı Yardım menüsündeki Klavye kısayolları penceresindedir.'),
-        ('Oynatma ve ses düzeyi', '''F8 çalmayı veya süren bağlantıyı durdurur; yeniden basınca son dinlenen açılır. Oynat / duraklat / sürdür düğmesi çalanı duraklatır ve kaldığı yerden sürdürür. Durdurmak, süren kayıtları etkilemez.
-F5 sesi 5 puan azaltır, F6 artırır. Ses düzeyi alanına sayı yazıp Enter ile de uygulayabilirsiniz. Aralık 0–200’dür; 100’ün üzeri sesi yükseltir ve bozulmaya yol açabilir. Uygulama yeniden açıldığında ses en çok 100 olur.'''),
+        ('Oynatma ve ses düzeyi', '''F8 çalmayı veya süren bağlantıyı durdurur; yeniden basınca son dinlenen açılır. Duraklat düğmesi çalanı duraklatır; düğmenin adı Sürdür olur ve kaldığı yerden devam ettirir. Durdurmak, süren kayıtları etkilemez.
+F5 sesi 5 puan azaltır, F6 artırır. Ses düzeyi alanında okları kullanabilir veya sayı yazıp Enter ile de uygulayabilirsiniz. Aralık 0–200’dür; 100’ün üzeri sesi yükseltir ve bozulmaya yol açabilir. Uygulama yeniden açıldığında ses en çok 100 olur.'''),
         ('Radyo ve favoriler', '''Tüm İstasyonlar sekmesinde istasyon arayın veya ülke seçin. Alt+V seçili istasyonu favorilere ekler. Özel istasyon ekle düğmesiyle kendi yayın adresinizi girebilirsiniz.
 Favoriler sekmesinde F9 istasyonu yeniden adlandırır, virgül yerini değiştirir, Delete listeden çıkarır. Her favori için Komutlar ve kısayollar penceresinden ayrı bir tuş atayabilirsiniz.'''),
         ('Radyo kaydı', '''Çalan radyoyu kaydetmek için ana penceredeki Radyo kaydını başlat düğmesini, Oynatma menüsünü veya Ctrl+Alt+Shift+E tuşlarını kullanın. Aynı komut kaydı bitirir ve dosyanın yerini bildirir.
@@ -125,16 +125,17 @@ Listeden kaldır dosyayı korur. Dosyayı sil ayrıca onay ister.'''),
 Podcast, kitap veya dosya çalarken kütüphanede F12 ile yer imi ekleyin. Yer imine metin veya sesli not iliştirebilirsiniz.'''),
         ('Uyku zamanlayıcısı', '''Oynatma menüsünden açın; 15, 30, 60 dakika veya 1–480 dakika arasında bir süre seçin. Podcast ve kitaplarda bölüm sonunu da seçebilirsiniz. Süre dolunca çalma durur; kayıt ve indirmeler sürer.
 Bilgisayarı kapat seçilirse 60 saniye önce uyarı verilir ve iptal edebilirsiniz. Kayıt veya indirme sürüyorsa bilgisayar kapatılmaz. Zamanlayıcı yalnız bu oturum içindir; penceresini kapatmak onu iptal etmez.'''),
-        ('Ayarlar', '''Ayarlar beş sayfadadır: Genel, Çalma ve ses, Bildirimler, Kayıt, Kütüphane. Sayfalar arasında Ctrl+Tab ile geçin. İptal, denemekte olduğunuz ses efektlerini de geri alır.
-- Genel: açılışta son dinleneni sürdürme ve güncelleme denetimi.
-- Bildirimler: iletilerin çalışan ekran okuyucuya mı yoksa ayrı bir Windows sesine mi gideceği. Braille bildirimleri için NVDA veya JAWS ve bir braille ekranı gerekir.
+        ('Ayarlar', '''Ayarlar Kategoriler listesiyle açılır: Genel, Çalma ve ses, Erişilebilirlik, Kayıt, Kütüphane. Okla kategoriyi seçin, Tab ile ayarlarına geçin. Ctrl+Tab her yerden sonraki kategoriye götürür.
+Bir ayarı değiştirdiğinizde Uygula düğmesi görünür. Uygula, pencereyi kapatmadan kaydeder ve sizi kategorilere döndürür; kaydedilmemiş değişiklik kalmayınca düğme kaybolur. Tamam kaydedip kapatır. İptal, son uygulamadan sonraki değişiklikleri ve denediğiniz ses efektlerini geri alır.
+- Genel: açılışta son dinleneni sürdürme, favori istasyonları ana pencerede gösterme ve güncelleme denetimi.
+- Erişilebilirlik: hangi iletileri duyacağınız. Listede her tür için Boşluk ile işareti kaldırın veya koyun: oynatma, ses düzeyi, kayıt, indirme, arama sonuçları, listelerde gezinme, uyku zamanlayıcısı ve ek açıklamalar. Hatalar, uyarılar ve komutlarınızın yanıtları her zaman okunur. Duymadığınız iletiler de Bildirim geçmişinde kalır. Parça değişikliklerinin hangi sesle okunacağı ve braille seçeneği de buradadır; braille için NVDA veya JAWS ve bir braille ekranı gerekir.
 - Kütüphane: kullanmadığınız Podcast, Sesli Kitaplar veya Müzik Kutusu sekmelerini kapatma.
 Müzik tanıma ve bazı kayıt dönüştürmeleri için FFmpeg gerekir. Uygulamayla birlikte gelmez; ffmpeg.exe dosyanızı Ayarlar’dan seçin.'''),
         ('Bildirim alanı', 'Dosya menüsündeki Bildirim alanına gizle ana pencereyi kapatmadan gizler; çalma, kayıt, indirme ve her yerde çalışan kısayollar sürer. Geri getirmek için Windows+B ile bildirim alanına gidip freeAudio Desktop üzerinde Enter’a basın veya uygulamayı yeniden başlatın: açık olan pencere öne gelir.'),
         ('Geri bildirim gönderme', '''Yardım menüsünden Geri bildirim gönder’i seçin. Türü, konuyu ve iletinizi tek pencerede yazın. Eklenecek teknik bilgiler pencerede aynen gösterilir; istemezseniz onay kutusunu kaldırın. Dinledikleriniz ve dosya yollarınız eklenmez.
 İletiniz bu pencereden gönderilmez. GitHub’da devam et düğmesi, onayınızı aldıktan sonra tarayıcınızda doldurulmuş bir GitHub sayfası açar. GitHub’da oturum açıp formu orada gönderin. GitHub hesabı gerekir ve iletiler herkese açıktır.
 Pencereyi göndermeden kapatırsanız yazdıklarınız bir sonraki açılışa kadar saklanır.'''),
-        ('Güncelleme', '''Açılışta denetim seçiliyse yeni sürüm bir kez bildirilir ve ana pencerede güncelleme düğmesi görünür. Siz seçmeden hiçbir şey indirilmez. Kurulu sürüm, güncellemeyi indirip kurar ve yeniden açılır; ayarlarınız korunur.
+        ('Güncelleme', '''Açılışta denetim seçiliyse yeni sürüm bir kez bildirilir ve ana pencerede güncelleme düğmesi görünür. Güncelleme penceresi yenilikleri indirmeden önce gösterir. Siz seçmeden hiçbir şey indirilmez. Güncellemeden sonraki ilk açılışta yenilikler bir kez daha gösterilir. Kurulu sürüm, güncellemeyi indirip kurar ve yeniden açılır; ayarlarınız korunur.
 Taşınabilir sürümde yeni ZIP dosyası indirilir. Uygulamayı kapatın, ZIP’i açın ve eski data klasörünüzü koruyun.
 Paketler dijital olarak imzalı değildir. İndirilen dosyanın yayımlanan dosyayla aynı olduğu denetlenir, ancak bu bir yayıncı imzası değildir; Windows yayıncıyı bilinmiyor olarak gösterebilir.'''),
         ('Yedekleme', 'Dosya menüsündeki Profil yedekleme ve geri yükleme; ayarları, favorileri, abonelikleri, kitaplıkları, konumları ve yer imlerini bir ZIP dosyasına yazar. Kayıtlar, indirilen dosyalar ve hesap parolaları yedeğe girmez. Geri yükleme uygulamanın sonraki açılışında yapılır; önce mevcut profiliniz yedeklenir.'),
@@ -144,6 +145,7 @@ Kendi ses kayıtlarınız ve indirdiğiniz podcastler sizin dosyalarınızdır; 
         ('Sorun giderme', '''- Ses yok: Oynatma menüsünden çıkış aygıtını ve ses düzeyini denetleyin.
 - Kısayol çalışmıyor: Araçlar, Komutlar ve kısayollar penceresinde kullanılamayanlar listesine bakın.
 - Bir bildirimi kaçırdınız: Araçlar, Bildirim geçmişi son iletileri gösterir.
+- Çok fazla veya çok az ileti duyuyorsunuz: Ayarlar, Erişilebilirlik sayfasından seçin.
 - Yayın açılmıyor: istasyon yayında olmayabilir; başka bir istasyonla deneyin.
 - Sorun sürüyorsa Yardım menüsünden geri bildirim gönderin.'''),
     ],
@@ -154,7 +156,7 @@ To open your first station:
 - Type the name of a station in the search field.
 - Select a station in the results with the arrow keys and press Enter.
 Stations, search and downloads need an internet connection.'''),
-        ('Main window and menus', '''The main window only contains playback controls. Everything else is in the menu bar. Press Alt or F10 to reach it, Left and Right to move between menus, and Up and Down to move between commands.
+        ('Main window and menus', '''The main window only contains what is used most: your favourite stations, Open library, stop or play last media, and the volume. Other buttons appear when they can do something: pause while media is open, previous and next for episodes and books, and recording for live radio. The favourites list appears when you have favourites and has the focus when the application opens; choose a station with the arrow keys and press Enter. Every command is in the menu bar. Press Alt or F10 to reach it, Left and Right to move between menus, and Up and Down to move between commands.
 - File: library, continue listening, downloads, listening history, profile backup, hide to the notification area and exit.
 - Playback: stop, pause, previous and next episode, volume, output device, recording and sleep timer.
 - Library: go directly to any library tab.
@@ -167,8 +169,8 @@ A command that has a shortcut shows it in the menu.'''),
         ('Shortcuts that work everywhere', 'These keys control freeAudio while you are using another program.\n'
          + _rows(_GLOBAL_KEYS['en'], 'Ctrl+Alt+Shift+') + '\nCtrl+Shift+F7 / F8 | Lower / raise pitch\n'
          'A combination that another program already uses does not work and is reported in Commands and shortcuts. There you can assign a different key, leave the shortcut empty to turn it off, or return to the default. Help, Keyboard shortcuts lists all current assignments.'),
-        ('Playback and volume', '''F8 stops playback or a pending connection; pressing it again opens the last media. Play / pause / resume pauses the current media and continues from the same place. Stopping does not affect recordings.
-F5 lowers the volume by 5 and F6 raises it. You can also type a number in the Volume field and press Enter. The range is 0 to 200; values above 100 amplify the sound and may distort it. The volume is at most 100 when the application starts again.'''),
+        ('Playback and volume', '''F8 stops playback or a pending connection; pressing it again opens the last media. Pause pauses the current media; the button then becomes Resume and continues from the same place. Stopping does not affect recordings.
+F5 lowers the volume by 5 and F6 raises it. In the Volume field you can also use the arrow keys, or type a number and press Enter. The range is 0 to 200; values above 100 amplify the sound and may distort it. The volume is at most 100 when the application starts again.'''),
         ('Radio and favourites', '''Search for a station or choose a country on the All Stations tab. Alt+V adds the selected station to your favourites. Add custom station accepts your own stream address.
 On the Favourites tab F9 renames a station, comma moves it and Delete removes it. You can assign a separate key to every favourite in Commands and shortcuts.'''),
         ('Recording radio', '''To record the playing station use Start radio recording in the main window, the Playback menu or Ctrl+Alt+Shift+E. The same command ends the recording and reports where the file is.
@@ -185,16 +187,17 @@ Remove from list keeps the file. Delete downloaded file asks for confirmation.''
 While an episode, book or file plays, press F12 in the library to add a bookmark. You can attach a text or voice note to it.'''),
         ('Sleep timer', '''Open it from the Playback menu and choose 15, 30 or 60 minutes or any time from 1 to 480 minutes. For podcasts and books you can also choose the end of the episode or chapter. Playback stops when the time is up; recordings and downloads continue.
 If you choose to shut down the computer, you are warned 60 seconds before and can cancel. The computer is not shut down while a recording or download is active. The timer lasts for this session only, and closing its window does not cancel it.'''),
-        ('Settings', '''Settings has five pages: General, Playback and sound, Notifications, Recording and Library. Use Ctrl+Tab to change pages. Cancel also reverts audio effects you were trying out.
-- General: resuming the last media at startup and checking for updates.
-- Notifications: whether messages go to the running screen reader or to a separate Windows voice. Braille messages need NVDA or JAWS and a braille display.
+        ('Settings', '''Settings opens on the Categories list: General, Playback and sound, Accessibility, Recording and Library. Choose a category with the arrow keys and press Tab to reach its settings. Ctrl+Tab goes to the next category from anywhere.
+When you change a setting, the Apply button appears. Apply saves without closing the window and returns you to the categories; the button disappears when nothing is left to save. OK saves and closes. Cancel reverts changes made since the last Apply, including audio effects you were trying out.
+- General: resuming the last media at startup, showing favourite stations in the main window and checking for updates.
+- Accessibility: which messages you hear. Press Space in the list to turn a kind on or off: playback, volume, recording, downloads, search results, moving in lists, the sleep timer and extra explanations. Errors, warnings and answers to your commands are always spoken. Messages you do not hear stay in Notification history. The voice for track changes and the braille option are here too; braille needs NVDA or JAWS and a braille display.
 - Library: turning off the Podcasts, Audio Books or Jukebox tab if you do not use it.
 Music recognition and some recording conversions need FFmpeg. It is not included; select your own ffmpeg.exe in Settings.'''),
         ('Notification area', 'File, Hide to notification area hides the main window without closing it. Playback, recordings, downloads and the shortcuts that work everywhere continue. To bring it back press Windows+B, go to freeAudio Desktop and press Enter, or start the application again: the open window comes forward.'),
         ('Sending feedback', '''Choose Send feedback in the Help menu. Enter the type, subject and message in one window. The technical details that will be added are shown exactly as sent; clear the check box to leave them out. What you listen to and your file paths are never added.
 Your message is not sent from this window. Continue on GitHub asks you to confirm, then opens a GitHub page in your browser, already filled in. Sign in to GitHub and submit the form there. A GitHub account is needed and messages are public.
 If you close the window without sending, your text is kept for the next time.'''),
-        ('Updates', '''If checking at startup is on, a new version is announced once and an update button appears in the main window. Nothing is downloaded until you choose it. An installed copy downloads and installs the update and starts again; your settings are kept.
+        ('Updates', '''If checking at startup is on, a new version is announced once and an update button appears in the main window. The update window shows what is new before you download. Nothing is downloaded until you choose it. What is new is shown once more on the first start after the update. An installed copy downloads and installs the update and starts again; your settings are kept.
 A portable copy downloads the new ZIP file. Close the application, extract the ZIP and keep your existing data folder.
 The packages are not digitally signed. The download is checked against the published file, but that is not a publisher signature; Windows may show the publisher as unknown.'''),
         ('Backup', 'File, Profile backup and restore writes settings, favourites, subscriptions, libraries, positions and bookmarks to a ZIP file. Recordings, downloaded files and account passwords are not included. A restore is applied the next time the application starts, after your current profile has been backed up.'),
@@ -204,53 +207,66 @@ Your own recordings and downloaded podcasts are your files; uninstalling does no
         ('Troubleshooting', '''- No sound: check the output device and volume in the Playback menu.
 - A shortcut does not work: check the list of unavailable shortcuts in Tools, Commands and shortcuts.
 - You missed a message: Tools, Notification history shows the latest ones.
+- You hear too many or too few messages: choose them on the Accessibility page of Settings.
 - A station does not open: it may be off the air; try another one.
 - If the problem continues, send feedback from the Help menu.'''),
     ],
 }
 
 NEWS = {
-    'tr': '''Arayüz
-- Bütün işlevler menü çubuğunda toplandı; ana pencerede yalnız oynatma denetimleri kaldı.
-- Ayarlar beş sayfaya ayrıldı. NVDA eklentisinden kalan seçenekler ve ifadeler kaldırıldı.
-- Uygulamanın kendi simgesi var.
+    'tr': '''Ana pencere ve menüler
+- Bütün işlevler menü çubuğunda toplandı. Ana pencerede Tab ile yalnız o anda işe yarayan birkaç denetime uğrarsınız.
+- Favori istasyonlarınız uygulama açılır açılmaz ana pencerede listelenir; okla seçip Enter ile çalın. Ayarlar’ın Genel bölümünden kapatılabilir.
+- Uygulamanın kendi simgesi var. Bildirim alanına gizlenebilir; yeniden başlatınca açık pencere öne gelir.
+- Pencere işlevlerine Ctrl+Shift kısayolları geldi; Komutlar ve kısayollar penceresinden değiştirilir.
 
-Yeni
-- Geri bildirim penceresi: iletinizi yazın, ne ekleneceğini görün, GitHub’da gönderin. GitHub sayfasının açılacağı önceden bildirilir.
-- Bildirim alanına gizleme. Uygulamayı yeniden başlatmak açık pencereyi öne getirir.
-- Yardım menüsünde güncel kısayol listesi ve yenilikler.
-- Dil değişince uygulama yeniden başlatmayı önerir.
+Ayarlar ve erişilebilirlik
+- Hangi iletileri duyacağınızı seçebilirsiniz: oynatma, ses düzeyi, kayıt, indirme, arama, listeler, uyku zamanlayıcısı ve ek açıklamalar. Hatalar her zaman okunur.
+- Uygulama daha az konuşur: durdurunca tek ileti verir, kaydın sürdüğünü yalnız gerçekten kayıt varken söyler.
+- Ayarlar, kategori listesiyle açılır. Bir şey değişince Uygula düğmesi çıkar; pencereyi kapatmadan kaydeder ve kategorilere döner.
+- NVDA eklentisinden kalan seçenekler kaldırıldı. Adı okunmayan alanlara ad verildi, çakışan Alt kısayolları ayrıldı.
 
-Erişilebilirlik
-- Adı okunmayan liste ve düzenleme alanlarına ad verildi.
-- Aynı pencerede çakışan Alt kısayolları ayrıldı.
-- Ses efektleri listesi onay kutusu durumunu doğru bildirir; tekrarlanan duyurular kaldırıldı.
+Dinleme ve indirme
+- Dinlemeye devam et, yarım kalan podcast ve kitapları konumlarıyla listeler.
+- İndirmeler podcast adına ve dinlenme durumuna göre süzülür; disk kullanımı gösterilir.
+- Uyku zamanlayıcısı süreyle veya bölüm sonunda durdurur; isterseniz bilgisayarı da kapatır.
+
+Yardım ve güncelleme
+- Yenilikler güncellemeden önce ve güncelledikten sonraki ilk açılışta kendi dilinizde gösterilir.
+- Yardım baştan yazıldı; güncel kısayol listesi ve geri bildirim penceresi eklendi. Geri bildirim GitHub sayfasında gönderilir ve bu önceden söylenir.
 
 Düzeltmeler
-- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
 - İndirmeler, geçmiş veya uyku zamanlayıcısı açıkken çıkınca oluşabilen çökme giderildi.
-- Ayarlarda İptal, denenen ses efektlerini geri alır.
+- Windows sesleri ayarlarda listelenmiyordu; düzeltildi.
+- Ayarlar açıkken kısayolla değiştirilen ses düzeyi artık geri alınmaz.
+- Bozulan liste dosyaları onarılmadan önce saklanır; kilitli dosyalar listeden kaybolmaz.
 - Kaldırma; ayarları, kitaplıkları ve günlükleri de siler. Kayıtlarınıza dokunmaz.''',
-    'en': '''Interface
-- Every command is now in a menu bar; the main window keeps only the playback controls.
-- Settings is divided into five pages. Options and wording left over from the NVDA add-on are gone.
-- The application has its own icon.
+    'en': '''Main window and menus
+- Every command is in a menu bar. In the main window Tab visits only the few controls that can act now.
+- Your favourite stations are listed in the main window as soon as the application opens; choose one and press Enter. This can be turned off under General in Settings.
+- The application has its own icon. It can hide in the notification area; starting it again brings the open window forward.
+- Window commands have Ctrl+Shift shortcuts, which can be changed in Commands and shortcuts.
 
-New
-- Feedback window: write your message, see what is added, and submit it on GitHub. You are told before the GitHub page opens.
-- Hide to the notification area. Starting the application again brings the open window forward.
-- A current shortcut list and release news in the Help menu.
-- The application offers to restart after a language change.
+Settings and accessibility
+- Choose which messages you hear: playback, volume, recording, downloads, searches, lists, the sleep timer and extra explanations. Errors are always spoken.
+- The application says less: stopping gives one message, and it mentions a recording only when one is running.
+- Settings opens on a list of categories. Apply appears when something changes; it saves without closing and returns to the categories.
+- Options left over from the NVDA add-on are gone. Fields without a spoken name now have one, and clashing Alt shortcuts are separate.
 
-Accessibility
-- Lists and edit fields that had no spoken name now have one.
-- Alt shortcuts that clashed within a window are now separate.
-- The audio effects list reports its check boxes correctly, and repeated announcements are gone.
+Listening and downloads
+- Continue listening lists unfinished podcasts and books with their positions.
+- Downloads can be filtered by podcast and listened status, and show the disk space used.
+- The sleep timer stops after a time or at the end of an episode, and can shut down the computer.
+
+Help and updates
+- What is new is shown in your language before an update and on the first start after it.
+- Help is rewritten, with a current shortcut list and a feedback window. Feedback is submitted on a GitHub page, and you are told so first.
 
 Fixes
-- Windows voices were not listed in Settings; fixed.
 - Fixed a crash that could occur when exiting with downloads, history or the sleep timer open.
-- Cancel in Settings reverts audio effects you tried.
+- Windows voices were not listed in Settings; fixed.
+- A volume changed with a shortcut while Settings is open is no longer reverted.
+- Damaged list files are kept before they are repaired, and locked files no longer vanish from lists.
 - Uninstalling also removes settings, libraries and logs. It does not touch your recordings.''',
 }
 

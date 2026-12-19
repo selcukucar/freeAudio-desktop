@@ -644,7 +644,7 @@ class RadioDialog(wx.Dialog):
 		from desktop.accessibility import unique_mnemonics
 		unique_mnemonics(self, reserved="RVK", dynamic={
 			self._fav_btn: [],
-			self._stop_btn: [_("&Stop playback (F8)"), _("&Play last media (F8)")],
+			self._stop_btn: [_("&Stop playback (F8)"), _("Play last &media (F8)")],
 		})
 		self._prepopulate_country_combo()
 		threading.Thread(target=self._fetch_all,       daemon=True).start()
@@ -1605,6 +1605,10 @@ class RadioDialog(wx.Dialog):
 		self._del_btn.Show(not on_rec_or_timer)
 		self._details_btn.Show(not on_rec_or_timer)
 		self._add_btn.Show(not on_rec_or_timer)
+		# Only the station list itself can be updated from the server.
+		if sel != 0 and self._refresh_catalog_btn.HasFocus():
+			self._stop_btn.SetFocus()
+		self._refresh_catalog_btn.Show(sel == 0)
 		self.Layout()
 
 		self._tab_just_switched = True
@@ -1665,7 +1669,7 @@ class RadioDialog(wx.Dialog):
 			# Deferred so the refresh calls queued by the side effects above
 			# cannot steal focus back.
 			wx.CallLater(0, self._focus_timer_action_group)
-		ui.message(self._notebook.GetPageText(sel))
+		ui.message(self._notebook.GetPageText(sel), group='lists')
 
 	def _on_tab_changed(self, event):
 		"""wx.EVT_NOTEBOOK_PAGE_CHANGED handler (user interaction / Ctrl+Tab).

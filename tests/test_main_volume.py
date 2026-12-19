@@ -118,8 +118,9 @@ class NativeMainViewTests(unittest.TestCase):
                 try:
                     view=frame._main_view
                     controls=[w for w in view.panel.GetChildren() if isinstance(w,(wx.Button,wx.SpinCtrl))]
-                    self.assertEqual(controls,[view.stop,view.pause,view.previous,view.following,view.volume_down,view.volume,view.volume_up,view.record,view.browser,view.continue_listening,view.updates])
-                    self.assertFalse(view.updates.IsShown())
+                    self.assertEqual(controls,[view.browser,view.stop,view.pause,view.previous,view.following,view.volume,view.record,view.updates])
+                    frame.refresh_visible_controls()
+                    self.assertEqual([c for c in controls if c.IsShown()],[view.browser,view.stop,view.volume])
                     self.assertEqual(view.volume.GetName(),translate('Volume (%)'))
                     self.assertIsInstance(view.volume.GetPrevSibling(),wx.StaticText)
                     self.assertEqual(view.volume.GetPrevSibling().GetLabel(),translate('Volume (%)'))
@@ -171,7 +172,7 @@ class NativeMainViewTests(unittest.TestCase):
             frame.shortcuts.effective['toggleRecord']='control+alt+e'
             frame.refresh_main_media_controls()
             self.assertEqual(frame._main_view.record.GetLabel(),'Radyo kaydını durdur (Ctrl+Alt+E)')
-            self.assertIn('Ctrl+Alt+E',frame._main_view.record_hint.GetLabel())
+            self.assertTrue(frame._main_view.record_hint.IsShown())
             before=wx.Window.FindFocus()
             event=wx.CommandEvent(wx.EVT_BUTTON.typeId,frame._main_view.record.GetId())
             frame._main_view.record.GetEventHandler().ProcessEvent(event)
@@ -183,7 +184,7 @@ class NativeMainViewTests(unittest.TestCase):
             frame.shortcuts.failures=['toggleRecord: unavailable']
             frame.refresh_main_media_controls()
             self.assertNotIn('Ctrl+Alt+E',frame._main_view.record.GetLabel())
-            self.assertIn('kullanılamıyor',frame._main_view.record_hint.GetLabel())
+            self.assertFalse(frame._main_view.record_hint.IsShown())
         finally:self.cleanup(frame,directory)
 
     def test_release_notes_load_into_native_field_and_failure_keeps_actions_available(self):

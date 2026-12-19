@@ -1,7 +1,8 @@
 """Native, theme-aware main window: what is playing, and the controls for it.
 
-Every other command lives in the menu bar (desktop/menu.py), so Tab only visits
-the playback controls.
+Every command is in the menu bar (desktop/menu.py), so Tab only visits what is
+used most, and only what can act now: episode buttons appear for episodes, the
+recording button for live radio, and the pause button while something is loaded.
 """
 from types import SimpleNamespace
 import wx
@@ -37,22 +38,29 @@ def build_main_view(frame, notifications, translate, volume):
         outer.Add(row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
         return row, items
 
+    # One Tab stop in front of everything else; hidden without favourites.
+    favourites_label = wx.StaticText(panel, label=_('&Favourite stations:'))
+    favourites = wx.ListBox(panel, style=wx.LB_SINGLE, size=(-1, 150))
+    favourites.SetName(_('&Favourite stations:'))
+    outer.Add(favourites_label, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
+    outer.Add(favourites, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
+
+    browser = button(_('&Open library'))
+    outer.Add(browser, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
     stop = button(_('&Stop playback (F8)'))
-    pause = button(_('&Play / pause / resume'))
+    pause = button(_('Paus&e'))
     rows = [pair(stop, pause)]
     previous = button(_('Previous episode / chapter'))
     following = button(_('Next episode / chapter'))
     rows.append(pair(previous, following))
 
     volume_row = wx.WrapSizer(wx.HORIZONTAL, flags=wx.REMOVE_LEADING_SPACES)
-    down = button(_('Decrease volume (F5)'))
     # The native edit portion takes its accessible name from the preceding label.
     volume_label = wx.StaticText(panel, label=_('Volume (%)'))
     spin = wx.SpinCtrl(panel, min=0, max=200, initial=max(0, min(200, int(volume))),
                        size=(95, -1), style=wx.SP_ARROW_KEYS | wx.TE_PROCESS_ENTER)
     spin.SetName(_('Volume (%)'))
-    up = button(_('Increase volume (F6)'))
-    for item in (down, volume_label, spin, up):
+    for item in (volume_label, spin):
         volume_row.Add(item, 0, wx.ALIGN_CENTER_VERTICAL | wx.RIGHT | wx.BOTTOM, 10)
     outer.Add(volume_row, 0, wx.EXPAND | wx.LEFT | wx.RIGHT, 20)
     outer.AddSpacer(10)
@@ -62,11 +70,8 @@ def build_main_view(frame, notifications, translate, volume):
     outer.AddSpacer(10)
     record_hint = wx.StaticText(panel, label='')
     outer.Add(record_hint, 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
-    outer.Add(wx.StaticLine(panel), 0, wx.EXPAND | wx.LEFT | wx.RIGHT | wx.BOTTOM, 20)
-
-    browser = button(_('&Open library'))
-    resume = button(_('&Continue listening'))
-    rows.append(pair(browser, resume))
+    for item in (favourites_label, favourites, pause, previous, following, record, record_hint):
+        item.Hide()
 
     update_status = wx.StaticText(panel, label='')
     updates = button(_('Check for &updates'))
@@ -112,7 +117,8 @@ def build_main_view(frame, notifications, translate, volume):
     notifications.on_layout = relayout
     wx.CallAfter(relayout)
     return SimpleNamespace(panel=panel, stop=stop, pause=pause, browser=browser,
-                           continue_listening=resume, previous=previous, following=following,
+                           favourites=favourites, favourites_label=favourites_label,
+                           previous=previous, following=following,
                            record=record, record_hint=record_hint, status=status,
                            update_status=update_status, updates=updates, volume=spin,
-                           volume_down=down, volume_up=up, relayout=relayout)
+                           relayout=relayout)

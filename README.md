@@ -1,4 +1,4 @@
-# freeAudio Desktop 2026.12
+# freeAudio Desktop 2026.12.1
 
 [Türkçe](#türkçe) · [English](#english)
 
@@ -29,7 +29,7 @@ Paketler dijital olarak imzalı değildir. Windows bu nedenle yayıncıyı bilin
 
 ### Kullanım
 
-Ana pencerede oynatma düğmeleri, menü çubuğunda diğer bütün işlevler bulunur. Menüye **Alt** ile girin. Sık kullanılan tuşlar:
+Ana pencerede yalnız en çok kullanılan denetimler, menü çubuğunda bütün işlevler bulunur. Menüye **Alt** ile girin. Sık kullanılan tuşlar:
 
 | Tuş | İşlev |
 | --- | --- |
@@ -41,7 +41,7 @@ Ana pencerede oynatma düğmeleri, menü çubuğunda diğer bütün işlevler bu
 | Ctrl+Alt+Shift+P | Başka programdayken duraklat veya sürdür |
 | Ctrl+Alt+Shift+E | Başka programdayken radyo kaydını başlat veya durdur |
 
-Bütün kısayollar Yardım menüsündedir ve Araçlar, Komutlar ve kısayollar penceresinden değiştirilebilir. NVDA eklentisini de kullanıyorsanız aynı tuşların iki yerde işlememesi için birinin kısayollarını değiştirin.
+Bütün kısayollar Yardım menüsündedir ve Araçlar, Komutlar ve kısayollar penceresinden değiştirilebilir. Hangi iletileri duyacağınızı Ayarlar’ın Erişilebilirlik sayfasından seçin. NVDA eklentisini de kullanıyorsanız aynı tuşların iki yerde işlememesi için birinin kısayollarını değiştirin.
 
 ### Verileriniz
 
@@ -71,7 +71,7 @@ Developed and published by Selçuk Uçar.
 - **Portable:** extract the whole ZIP to a writable folder and run `freeAudioDesktop.exe`. Settings stay in the `data` folder next to it.
 - **Language:** Araçlar (Tools), Dil / Language.
 
-The main window has the playback controls; everything else is in the menu bar (press **Alt**). F1 opens the guide, F5 and F6 change the volume, and F8 stops or plays the last media. All shortcuts are listed in the Help menu and can be changed in Tools, Commands and shortcuts.
+The main window has only the most used controls; every command is in the menu bar (press **Alt**). Choose which messages you hear on the Accessibility page of Settings. F1 opens the guide, F5 and F6 change the volume, and F8 stops or plays the last media. All shortcuts are listed in the Help menu and can be changed in Tools, Commands and shortcuts.
 
 **Uninstalling leaves nothing behind:** program files, shortcuts, settings, libraries, automatic backups and logs are removed together, for every Windows account if it was installed for all users. Your recordings and downloaded podcasts are kept. To keep your settings, create a profile backup from the File menu first. Versions up to 2.2.1 do not delete settings when uninstalled; update to 2026.12 first.
 
